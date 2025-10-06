@@ -1,0 +1,2283 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - AcademicGuard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../assets/styles.css">
+
+    <!-- Chart.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.js"></script>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+    <!-- Authentication System -->
+    <script src="../../firebase-config.js"></script>
+    <script src="../../auth-utils.js"></script>
+    <script src="../../dashboard-auth.js"></script>
+
+    <!-- Database and Dashboard Data -->
+    <script src="../../firestore-database.js"></script>
+    <script src="../../firestore-queries.js"></script>
+    <script src="../../admin-dashboard-data.js"></script>
+    
+    <!-- Quick Fix for Index Requirements -->
+    <script src="../../quick-fix-no-indexes.js"></script>
+    <style>
+        :root {
+            --primary: #4a90e2;
+            --secondary: #00c6ff;
+            --accent: #50c878;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --success: #28a745;
+            --purple: #6f42c1;
+            --indigo: #6610f2;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
+            margin: 0;
+            padding: 0;
+            color: #333;
+            min-height: 100vh;
+            padding-top: 80px;
+            padding-bottom: 80px;
+        }
+
+        /* Header Styles */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--indigo));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 10px rgba(74, 144, 226, 0.3);
+            cursor: pointer;
+        }
+
+        .user-details {
+            text-align: right;
+            cursor: pointer;
+        }
+
+        .user-name {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--dark);
+        }
+
+        .user-role {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        /* Dropdown Styles */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background-color: #fff;
+            min-width: 200px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            z-index: 1;
+            top: 100%;
+            margin-top: 10px;
+            padding: 10px 0;
+            border: 1px solid #eee;
+        }
+
+        .dropdown-content a {
+            color: #333;
+            padding: 12px 20px;
+            text-decoration: none;
+            display: block;
+            transition: all 0.2s;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #f5f7fa;
+            color: var(--primary);
+        }
+
+        .dropdown-content .divider {
+            height: 1px;
+            background-color: #eee;
+            margin: 5px 0;
+        }
+
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        .show {
+            display: block;
+        }
+
+        /* Role Switcher */
+        .role-switcher {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .role-link {
+            text-decoration: none;
+            color: #666;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 20px;
+            transition: all 0.2s ease;
+        }
+
+        .role-link:hover {
+            background: rgba(74, 144, 226, 0.1);
+            color: var(--primary);
+        }
+
+        .role-link.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 30px;
+        }
+
+        /* Content Area */
+        .content {
+            flex: 1;
+            padding: 30px 0;
+            overflow-y: auto;
+        }
+
+        /* Welcome Banner */
+        .welcome-banner {
+            background: linear-gradient(120deg, var(--primary) 0%, var(--indigo) 100%);
+            border-radius: 20px;
+            padding: 30px;
+            color: white;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(74, 144, 226, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-banner::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            transform: rotate(30deg);
+        }
+
+        .welcome-content {
+            position: relative;
+            z-index: 2;
+            max-width: 700px;
+        }
+
+        .welcome-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+
+        .welcome-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 25px;
+            max-width: 600px;
+        }
+
+        .banner-stats {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            padding: 15px 20px;
+            min-width: 150px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        /* Section Header */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 18px;
+            padding: 25px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 0, 0, 0.03);
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+
+        .stat-info {
+            flex: 1;
+        }
+
+        .stat-title {
+            color: #777;
+            font-size: 1rem;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--dark);
+        }
+
+        .stat-trend {
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 5px;
+        }
+
+        .trend-up {
+            color: var(--success);
+        }
+
+        .trend-down {
+            color: var(--danger);
+        }
+
+        /* Charts and Tables */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 992px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-card,
+        .table-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0, 0, 0, 0.03);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .section-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .section-actions button,
+        .section-actions select {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-weight: 600;
+            color: #555;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .section-actions button:hover,
+        .section-actions select:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .chart-container {
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .table-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .search-box {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+            min-width: 200px;
+        }
+
+        .filter-dropdown {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+            background: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        th,
+        td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        th {
+            font-weight: 600;
+            color: #666;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+        }
+
+        th:hover {
+            background-color: #f5f7fa;
+        }
+
+        th.sortable::after {
+            content: "↕";
+            position: absolute;
+            right: 8px;
+            color: #999;
+        }
+
+        th.sort-asc::after {
+            content: "↑";
+            color: #4a90e2;
+        }
+
+        th.sort-desc::after {
+            content: "↓";
+            color: #4a90e2;
+        }
+
+        th:first-child {
+            border-top-left-radius: 10px;
+        }
+
+        th:last-child {
+            border-top-right-radius: 10px;
+        }
+
+        .status-badge {
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: rgba(255, 193, 7, 0.15);
+            color: #856404;
+        }
+
+        .status-resolved {
+            background: rgba(40, 167, 69, 0.15);
+            color: #155724;
+        }
+
+        .status-flagged {
+            background: rgba(220, 53, 69, 0.15);
+            color: #721c24;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-review {
+            background: linear-gradient(135deg, var(--primary), var(--indigo));
+            color: white;
+        }
+
+        .btn-view {
+            background: #6c757d;
+            color: white;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Recent Activity */
+        .activity-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0, 0, 0, 0.03);
+        }
+
+        .activity-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 20px;
+            padding: 20px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+
+        .activity-desc {
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+        }
+
+        .activity-time {
+            font-size: 0.85rem;
+            color: #999;
+        }
+
+        /* Color variations for stats */
+        .icon-blue {
+            background: linear-gradient(135deg, rgba(74, 144, 226, 0.2), rgba(102, 16, 242, 0.2));
+            color: var(--primary);
+        }
+
+        .icon-green {
+            background: linear-gradient(135deg, rgba(80, 200, 120, 0.2), rgba(74, 144, 226, 0.2));
+            color: var(--accent);
+        }
+
+        .icon-orange {
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.2), rgba(255, 102, 0, 0.2));
+            color: var(--warning);
+        }
+
+        .icon-red {
+            background: linear-gradient(135deg, rgba(220, 53, 69, 0.2), rgba(200, 0, 0, 0.2));
+            color: var(--danger);
+        }
+
+        .icon-purple {
+            background: linear-gradient(135deg, rgba(111, 66, 193, 0.2), rgba(74, 144, 226, 0.2));
+            color: var(--purple);
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            padding: 10px 20px;
+            z-index: 100;
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-item-bottom {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            text-decoration: none;
+            color: #666;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 8px 12px;
+            border-radius: 20px;
+            min-width: 50px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item-bottom.active {
+            color: #4a90e2;
+            background: rgba(74, 144, 226, 0.1);
+        }
+
+        .nav-item-bottom i {
+            font-size: 1rem;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close-modal:hover {
+            color: #333;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        /* Badge styles for modals */
+        .badge {
+            display: inline-block;
+            padding: 0.25em 0.4em;
+            font-size: 75%;
+            font-weight: 700;
+            line-height: 1;
+            text-align: center;
+            white-space: nowrap;
+            vertical-align: baseline;
+            border-radius: 0.375rem;
+        }
+
+        .badge-info {
+            color: #fff;
+            background-color: #17a2b8;
+        }
+
+        .badge-warning {
+            color: #212529;
+            background-color: #ffc107;
+        }
+
+        .badge-danger {
+            color: #fff;
+            background-color: #dc3545;
+        }
+
+        .badge-secondary {
+            color: #fff;
+            background-color: #6c757d;
+        }
+
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+            border-radius: 0.2rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1001;
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: #28a745;
+        }
+
+        .notification.error {
+            background: #dc3545;
+        }
+
+        .notification.warning {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(74, 144, 226, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-text {
+            color: #666;
+            font-style: italic;
+            font-size: 0.9rem;
+        }
+
+        /* Skeleton loading animation */
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+
+        @keyframes loading {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        .skeleton-text {
+            height: 1em;
+            border-radius: 4px;
+            margin: 0.5em 0;
+        }
+
+        .skeleton-number {
+            height: 2em;
+            width: 60%;
+            border-radius: 4px;
+            margin: 0.25em 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .content {
+                padding: 20px 15px;
+            }
+
+            .welcome-banner {
+                padding: 20px;
+            }
+
+            .welcome-title {
+                font-size: 1.8rem;
+            }
+
+            .banner-stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .stat-item {
+                width: 100%;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .bottom-nav {
+                gap: 5px;
+                padding: 8px 15px;
+            }
+
+            .nav-item-bottom {
+                padding: 6px 8px;
+                min-width: 40px;
+                font-size: 0.6rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-title">
+            <img src="../assets/logo.svg" alt="AIMS Logo" style="height: 40px;">
+        </div>
+        <div class="dropdown">
+            <div class="user-info">
+                <div class="user-details">
+                    <div class="user-name" data-user-name>Loading...</div>
+                    <div class="user-role" data-user-role>Administrator</div>
+                </div>
+                <img class="user-avatar" data-user-avatar src="../../assets/profile1.png" alt="User Avatar"
+                    style="width: 45px; height: 45px; border-radius: 50%; object-fit: cover;">
+            </div>
+            <div class="dropdown-content">
+                <a href="#" data-profile-update>Profile Settings</a>
+                <a href="#">Account Settings</a>
+                <div class="divider"></div>
+                <a href="#">Help Center</a>
+                <a href="#">Documentation</a>
+                <div class="divider"></div>
+                <a href="#" data-logout>Sign Out</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Content -->
+        <div class="content">
+            <!-- Welcome Banner -->
+            <div class="welcome-banner">
+                <div class="welcome-content">
+                    <h1 class="welcome-title" id="welcomeTitle">Welcome back! 👋</h1>
+                    <p class="welcome-subtitle" id="welcomeSubtitle">Loading dashboard data...</p>
+                    <div class="banner-stats" id="bannerStats">
+                        <div class="stat-item">
+                            <div class="stat-label">Total Submissions</div>
+                            <div class="stat-value" id="totalSubmissions">
+                                <div class="spinner"></div>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Pending Reviews</div>
+                            <div class="stat-value" id="pendingReviews">
+                                <div class="spinner"></div>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Active Appeals</div>
+                            <div class="stat-value" id="activeAppeals">
+                                <div class="spinner"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="section-header">
+                <div class="section-title">System Overview</div>
+                <div class="section-actions">
+                    <button onclick="viewReports()">View Reports</button>
+                </div>
+            </div>
+
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card" onclick="viewSubmissions()">
+                    <div class="stat-icon icon-blue">
+                        📄
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-title">Total Submissions</div>
+                        <div class="stat-value" id="statTotalSubmissions">
+                            <div class="spinner"></div>
+                        </div>
+                        <div class="stat-trend">
+                            <span>Loading data...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card" onclick="viewFlags()">
+                    <div class="stat-icon icon-red">
+                        🚩
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-title">Flagged Submissions</div>
+                        <div class="stat-value" id="statFlaggedSubmissions">
+                            <div class="spinner"></div>
+                        </div>
+                        <div class="stat-trend">
+                            <span>Loading data...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card" onclick="viewPending()">
+                    <div class="stat-icon icon-orange">
+                        ⏳
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-title">Pending Reviews</div>
+                        <div class="stat-value" id="statPendingReviews">
+                            <div class="spinner"></div>
+                        </div>
+                        <div class="stat-trend">
+                            <span>Loading data...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card" onclick="viewResolved()">
+                    <div class="stat-icon icon-green">
+                        ✅
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-title">Resolved Cases</div>
+                        <div class="stat-value" id="statResolvedCases">
+                            <div class="spinner"></div>
+                        </div>
+                        <div class="stat-trend">
+                            <span>Loading data...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts and Tables -->
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="card-header">
+                        <div class="card-title">Submission Trends</div>
+                        <div class="section-actions">
+                            <select onchange="changeTimePeriod(this.value)">
+                                <option>Last 7 Days</option>
+                                <option selected>Last 30 Days</option>
+                                <option>Last 90 Days</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="chart-container" id="submissionTrendsChart">
+                        <canvas id="submissionChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="card-header">
+                        <div class="card-title">Recent Flags</div>
+                        <div class="section-actions">
+                            <button onclick="viewAllFlags()">View All</button>
+                        </div>
+                    </div>
+                    <div class="table-controls">
+                        <input type="text" id="flagSearch" class="search-box" placeholder="Search flags..."
+                            onkeyup="filterTable()">
+                        <select id="statusFilter" class="filter-dropdown" onchange="filterTable()">
+                            <option value="">All Statuses</option>
+                            <option value="flagged">Flagged</option>
+                            <option value="pending">Pending</option>
+                            <option value="resolved">Resolved</option>
+                        </select>
+                    </div>
+                    <div class="table-container">
+                        <table id="flagsTable">
+                            <thead>
+                                <tr>
+                                    <th class="sortable" onclick="sortTable(0)">Case ID</th>
+                                    <th class="sortable" onclick="sortTable(1)">Student</th>
+                                    <th class="sortable" onclick="sortTable(2)">Type</th>
+                                    <th class="sortable" onclick="sortTable(3)">Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="flagsTableBody">
+                                <tr>
+                                    <td colspan="5" style="text-align: center; padding: 20px;">Loading flags...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="section-header">
+                <div class="section-title">Recent Activity</div>
+                <div class="section-actions">
+                    <button onclick="viewAllActivity()">View All</button>
+                </div>
+            </div>
+
+            <div class="activity-card">
+                <ul class="activity-list" id="activityList">
+                    <li class="activity-item">
+                        <div class="activity-content" style="text-align: center; padding: 20px;">
+                            <div class="activity-title">Loading recent activity...</div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-item-bottom active" data-page="dashboard">
+            <span>Dashboard</span>
+        </a>
+        <a href="users.html" class="nav-item-bottom" data-page="users">
+            <span>Users</span>
+        </a>
+        <a href="reports.html" class="nav-item-bottom" data-page="reports">
+            <span>Reports</span>
+        </a>
+        <a href="settings.html" class="nav-item-bottom" data-page="settings">
+            <span>Settings</span>
+        </a>
+        <a href="messages.html" class="nav-item-bottom" data-page="messages">
+            <span>Messages</span>
+        </a>
+    </nav>
+
+    <!-- Modals -->
+    <div id="viewReportsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">System Reports</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>View detailed reports on system usage, integrity violations, and trends.</p>
+                <div class="form-group">
+                    <label for="reportType">Report Type</label>
+                    <select id="reportType" class="form-control">
+                        <option value="usage">System Usage</option>
+                        <option value="violations">Integrity Violations</option>
+                        <option value="trends">Trend Analysis</option>
+                        <option value="compliance">Compliance Report</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="dateRange">Date Range</label>
+                    <select id="dateRange" class="form-control">
+                        <option value="last7">Last 7 Days</option>
+                        <option value="last30" selected>Last 30 Days</option>
+                        <option value="last90">Last 90 Days</option>
+                        <option value="custom">Custom Range</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary close-modal-btn">Cancel</button>
+                <button class="action-btn" onclick="generateReport()">Generate Report</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="reviewCaseModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Review Case Details</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Case ID</label>
+                    <input type="text" class="form-control" id="caseId" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Student</label>
+                    <input type="text" class="form-control" id="studentName" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Course</label>
+                    <input type="text" class="form-control" id="courseName" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Assignment</label>
+                    <input type="text" class="form-control" id="assignmentName" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="caseStatus" class="form-control">
+                        <option value="pending">Pending Review</option>
+                        <option value="resolved">Resolved</option>
+                        <option value="dismissed">Dismissed</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea id="caseNotes" class="form-control" rows="4" placeholder="Add review notes..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary close-modal-btn">Cancel</button>
+                <button class="action-btn" onclick="saveCaseReview()">Save Review</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- All Flags Modal -->
+    <div id="allFlagsModal" class="modal">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <h3 class="modal-title">All Flags</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="table-controls" style="margin-bottom: 20px;">
+                    <input type="text" id="allFlagsSearch" class="search-box" placeholder="Search flags..."
+                        onkeyup="filterAllFlags()">
+                    <select id="allFlagsStatusFilter" class="filter-dropdown" onchange="filterAllFlags()">
+                        <option value="">All Statuses</option>
+                        <option value="pending">Pending</option>
+                        <option value="flagged">Flagged</option>
+                        <option value="resolved">Resolved</option>
+                        <option value="dismissed">Dismissed</option>
+                    </select>
+                    <select id="allFlagsTypeFilter" class="filter-dropdown" onchange="filterAllFlags()">
+                        <option value="">All Types</option>
+                        <option value="plagiarism">Plagiarism</option>
+                        <option value="contract_cheating">Contract Cheating</option>
+                        <option value="suspicious_behavior">Suspicious Behavior</option>
+                    </select>
+                </div>
+                <div class="table-container" style="max-height: 400px; overflow-y: auto;">
+                    <table id="allFlagsTable">
+                        <thead>
+                            <tr>
+                                <th class="sortable" onclick="sortAllFlagsTable(0)">Case ID</th>
+                                <th class="sortable" onclick="sortAllFlagsTable(1)">Student</th>
+                                <th class="sortable" onclick="sortAllFlagsTable(2)">Type</th>
+                                <th class="sortable" onclick="sortAllFlagsTable(3)">Status</th>
+                                <th class="sortable" onclick="sortAllFlagsTable(4)">Priority</th>
+                                <th class="sortable" onclick="sortAllFlagsTable(5)">Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="allFlagsTableBody">
+                            <tr>
+                                <td colspan="7" style="text-align: center; padding: 20px;">
+                                    <div
+                                        style="display: flex; align-items: center; justify-content: center; gap: 10px;">
+                                        <div class="spinner"></div>
+                                        <span>Loading all flags...</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary close-modal-btn">Close</button>
+                <button class="action-btn" onclick="exportFlags()">Export CSV</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- All Activity Modal -->
+    <div id="allActivityModal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3 class="modal-title">All Activity</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="table-controls" style="margin-bottom: 20px;">
+                    <input type="text" id="allActivitySearch" class="search-box" placeholder="Search activity..."
+                        onkeyup="filterAllActivity()">
+                    <select id="allActivityTypeFilter" class="filter-dropdown" onchange="filterAllActivity()">
+                        <option value="">All Types</option>
+                        <option value="flag_created">Flag Created</option>
+                        <option value="case_resolved">Case Resolved</option>
+                        <option value="appeal_created">Appeal Created</option>
+                        <option value="report_generated">Report Generated</option>
+                        <option value="user_created">User Created</option>
+                        <option value="course_created">Course Created</option>
+                    </select>
+                    <select id="allActivityDateFilter" class="filter-dropdown" onchange="filterAllActivity()">
+                        <option value="">All Time</option>
+                        <option value="today">Today</option>
+                        <option value="week">This Week</option>
+                        <option value="month">This Month</option>
+                    </select>
+                </div>
+                <div class="activity-container" style="max-height: 400px; overflow-y: auto;">
+                    <ul class="activity-list" id="allActivityList">
+                        <li class="activity-item">
+                            <div class="activity-content" style="text-align: center; padding: 20px;">
+                                <div style="display: flex; align-items: center; justify-content: center; gap: 10px;">
+                                    <div class="spinner"></div>
+                                    <span>Loading all activity...</span>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary close-modal-btn">Close</button>
+                <button class="action-btn" onclick="exportActivity()">Export CSV</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications -->
+    <div id="notification" class="notification"></div>
+
+    <script>
+        // Global variables
+        let dashboardData = null;
+        let currentUser = null;
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', async function () {
+            console.log('Initializing admin dashboard...');
+
+            // Setup dropdown functionality
+            setupDropdownFunctionality();
+
+            // Wait for Firebase to be ready
+            await waitForFirebase();
+
+            // Setup database collections if needed
+            await setupDatabaseCollections();
+
+            // Load dashboard data
+            await loadDashboardData();
+
+            // Setup real-time listeners
+            setupRealtimeListeners();
+
+            console.log('Admin dashboard initialized successfully');
+        });
+
+        // Wait for Firebase to be ready
+        function waitForFirebase() {
+            return new Promise((resolve) => {
+                const checkFirebase = () => {
+                    if (typeof firebase !== 'undefined' && window.db && window.adminDashboardData) {
+                        resolve();
+                    } else {
+                        setTimeout(checkFirebase, 100);
+                    }
+                };
+                checkFirebase();
+            });
+        }
+
+        // Setup database collections
+        async function setupDatabaseCollections() {
+            try {
+                console.log('Setting up database collections...');
+                await window.adminDashboardSetup.setupAllCollections();
+                console.log('Database collections setup completed');
+            } catch (error) {
+                console.error('Error setting up database collections:', error);
+                showNotification('Error setting up database. Please refresh the page.', 'error');
+            }
+        }
+
+        // Load all dashboard data
+        async function loadDashboardData() {
+            try {
+                console.log('Loading dashboard data...');
+                showLoadingState();
+
+                // Get current user info
+                const user = firebase.auth().currentUser;
+                if (user) {
+                    currentUser = await window.db.collection('users').doc(user.uid).get();
+                    if (currentUser.exists) {
+                        updateUserInfo(currentUser.data());
+                    }
+                }
+
+                // Get all dashboard data
+                dashboardData = await window.adminDashboardData.getAllDashboardData();
+
+                // Update UI with data
+                updateDashboardUI(dashboardData);
+
+                console.log('Dashboard data loaded successfully');
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+                showNotification('Error loading dashboard data. Please refresh the page.', 'error');
+                hideLoadingState();
+            }
+        }
+
+        // Update user info in header
+        function updateUserInfo(userData) {
+            const userNameElement = document.querySelector('[data-user-name]');
+            const userRoleElement = document.querySelector('[data-user-role]');
+            const welcomeTitle = document.getElementById('welcomeTitle');
+
+            if (userNameElement) userNameElement.textContent = userData.displayName || 'Admin User';
+            if (userRoleElement) userRoleElement.textContent = userData.role || 'Administrator';
+            if (welcomeTitle) welcomeTitle.textContent = `Welcome back, ${userData.displayName?.split(' ')[0] || 'Admin'}! 👋`;
+        }
+
+        // Update dashboard UI with data
+        function updateDashboardUI(data) {
+            updateWelcomeBanner(data.stats);
+            updateStatsGrid(data.stats);
+            updateFlagsTable(data.flags);
+            updateActivityList(data.activity);
+            updateSubmissionTrends(data.trends);
+            hideLoadingState();
+        }
+
+        // Update welcome banner stats
+        function updateWelcomeBanner(stats) {
+            const welcomeSubtitle = document.getElementById('welcomeSubtitle');
+            const totalSubmissions = document.getElementById('totalSubmissions');
+            const pendingReviews = document.getElementById('pendingReviews');
+            const activeAppeals = document.getElementById('activeAppeals');
+
+            if (welcomeSubtitle) {
+                welcomeSubtitle.textContent = `You have ${stats.pendingFlags} pending reviews and ${stats.activeAppeals} active appeals to manage. Keep up the great work maintaining academic integrity!`;
+            }
+
+            if (totalSubmissions) {
+                totalSubmissions.innerHTML = window.adminDashboardData.formatNumber(stats.totalSubmissions);
+            }
+            if (pendingReviews) {
+                pendingReviews.innerHTML = stats.pendingFlags;
+            }
+            if (activeAppeals) {
+                activeAppeals.innerHTML = stats.activeAppeals;
+            }
+        }
+
+        // Update stats grid
+        function updateStatsGrid(stats) {
+            const statTotalSubmissions = document.getElementById('statTotalSubmissions');
+            const statFlaggedSubmissions = document.getElementById('statFlaggedSubmissions');
+            const statPendingReviews = document.getElementById('statPendingReviews');
+            const statResolvedCases = document.getElementById('statResolvedCases');
+
+            if (statTotalSubmissions) {
+                statTotalSubmissions.innerHTML = window.adminDashboardData.formatNumber(stats.totalSubmissions);
+            }
+            if (statFlaggedSubmissions) {
+                statFlaggedSubmissions.innerHTML = stats.flaggedSubmissions;
+            }
+            if (statPendingReviews) {
+                statPendingReviews.innerHTML = stats.pendingFlags;
+            }
+            if (statResolvedCases) {
+                statResolvedCases.innerHTML = stats.resolvedFlags;
+            }
+
+            // Update trend information
+            updateStatTrends(stats);
+        }
+
+        // Update stat trends with calculated percentages
+        function updateStatTrends(stats) {
+            const statsGrid = document.getElementById('statsGrid');
+            if (!statsGrid) return;
+
+            const trendElements = statsGrid.querySelectorAll('.stat-trend span');
+
+            // Calculate some mock trends for demo (in real app, you'd compare with previous period)
+            const trends = [
+                { change: 12, direction: 'up', text: 'from last month' },
+                { change: -3, direction: 'down', text: 'from last month' },
+                { change: 0, direction: 'neutral', text: 'no change' },
+                { change: 8, direction: 'up', text: 'from last month' }
+            ];
+
+            trendElements.forEach((element, index) => {
+                if (trends[index]) {
+                    const trend = trends[index];
+                    const arrow = trend.direction === 'up' ? '↑' : trend.direction === 'down' ? '↓' : '→';
+                    const colorClass = trend.direction === 'up' ? 'trend-up' : trend.direction === 'down' ? 'trend-down' : '';
+
+                    element.innerHTML = `<span class="${colorClass}">${arrow} ${Math.abs(trend.change)}%</span> ${trend.text}`;
+                }
+            });
+        }
+
+        // Update flags table
+        function updateFlagsTable(flags) {
+            const tableBody = document.getElementById('flagsTableBody');
+            if (!tableBody) return;
+
+            if (flags.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 20px;">No flags found</td></tr>';
+                return;
+            }
+
+            tableBody.innerHTML = flags.map(flag => `
+                <tr>
+                    <td>#${flag.id}</td>
+                    <td>${flag.studentName || 'Unknown'}</td>
+                    <td>${flag.flagType || 'Unknown'}</td>
+                    <td><span class="status-badge ${window.adminDashboardData.getStatusBadgeClass(flag.status)}">${flag.status || 'Unknown'}</span></td>
+                    <td><button class="action-btn" onclick="reviewCase('${flag.id}')">${flag.status === 'resolved' ? 'View' : 'Review'}</button></td>
+                </tr>
+            `).join('');
+        }
+
+        // Update activity list
+        function updateActivityList(activities) {
+            const activityList = document.getElementById('activityList');
+            if (!activityList) return;
+
+            if (activities.length === 0) {
+                activityList.innerHTML = '<li class="activity-item"><div class="activity-content" style="text-align: center; padding: 20px;"><div class="activity-title">No recent activity</div></div></li>';
+                return;
+            }
+
+            activityList.innerHTML = activities.map(activity => `
+                <li class="activity-item">
+                    <div class="activity-icon" style="background: ${window.adminDashboardData.getActivityIconColor(activity.type)};">
+                        ${window.adminDashboardData.getActivityIcon(activity.type)}
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">${activity.title}</div>
+                        <div class="activity-desc">${activity.description}</div>
+                        <div class="activity-time">${window.adminDashboardData.formatTimeAgo(activity.createdAt)}</div>
+                    </div>
+                </li>
+            `).join('');
+        }
+
+        // Update submission trends chart
+        // Global chart instance
+        let submissionChart = null;
+
+        function updateSubmissionTrends(trends) {
+            const canvas = document.getElementById('submissionChart');
+            if (!canvas) return;
+
+            // Destroy existing chart if it exists
+            if (submissionChart) {
+                submissionChart.destroy();
+            }
+
+            // Create new Chart.js chart
+            const ctx = canvas.getContext('2d');
+            submissionChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: trends.labels,
+                    datasets: [{
+                        label: 'Submissions',
+                        data: trends.data,
+                        borderColor: '#4a90e2',
+                        backgroundColor: 'rgba(74, 144, 226, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#4a90e2',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        pointHoverBackgroundColor: '#357abd',
+                        pointHoverBorderColor: '#ffffff',
+                        pointHoverBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleColor: '#ffffff',
+                            bodyColor: '#ffffff',
+                            borderColor: '#4a90e2',
+                            borderWidth: 1,
+                            cornerRadius: 8,
+                            displayColors: false,
+                            callbacks: {
+                                title: function (context) {
+                                    return context[0].label;
+                                },
+                                label: function (context) {
+                                    return `${context.parsed.y} submission${context.parsed.y !== 1 ? 's' : ''}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: '#666',
+                                font: {
+                                    size: 11
+                                },
+                                maxRotation: 45
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: '#666',
+                                font: {
+                                    size: 11
+                                },
+                                stepSize: 1,
+                                callback: function (value) {
+                                    return Number.isInteger(value) ? value : '';
+                                }
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    elements: {
+                        point: {
+                            hoverRadius: 8
+                        }
+                    },
+                    animation: {
+                        duration: 1000,
+                        easing: 'easeInOutQuart'
+                    }
+                }
+            });
+        }
+
+        // Setup real-time listeners
+        function setupRealtimeListeners() {
+            // Listen to flags updates
+            window.adminDashboardData.listenToFlags((flags) => {
+                updateFlagsTable(flags);
+            });
+
+            // Listen to activity updates
+            window.adminDashboardData.listenToActivity((activities) => {
+                updateActivityList(activities);
+            });
+        }
+
+        // Show/hide loading states
+        function showLoadingState() {
+            // Show loading spinners in all stat values
+            const statValues = document.querySelectorAll('.stat-value');
+            statValues.forEach(element => {
+                if (!element.querySelector('.spinner')) {
+                    element.innerHTML = '<div class="spinner"></div>';
+                }
+            });
+
+            // Show loading in chart
+            const chartContainer = document.getElementById('submissionTrendsChart');
+            if (chartContainer) {
+                chartContainer.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; height: 300px; flex-direction: column; gap: 15px;"><div class="spinner" style="width: 30px; height: 30px;"></div><span style="color: #666; font-size: 14px;">Loading chart data...</span></div>';
+            }
+
+            // Show loading in table
+            const tableBody = document.getElementById('flagsTableBody');
+            if (tableBody) {
+                tableBody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 20px;"><div class="spinner" style="margin-right: 10px;"></div>Loading flags...</td></tr>';
+            }
+
+            // Show loading in activity
+            const activityList = document.getElementById('activityList');
+            if (activityList) {
+                activityList.innerHTML = '<li class="activity-item"><div class="activity-content" style="text-align: center; padding: 20px;"><div class="spinner" style="margin-right: 10px;"></div>Loading recent activity...</div></li>';
+            }
+        }
+
+        function hideLoadingState() {
+            // Loading states will be replaced by actual data in update functions
+            console.log('Loading completed');
+        }
+
+        // Dropdown functionality
+        function setupDropdownFunctionality() {
+            const dropdown = document.querySelector('.dropdown');
+            const userAvatar = document.querySelector('.user-avatar');
+            const userDetails = document.querySelector('.user-details');
+            const dropdownContent = document.querySelector('.dropdown-content');
+
+            function toggleDropdown() {
+                dropdownContent.classList.toggle('show');
+            }
+
+            if (userAvatar) userAvatar.addEventListener('click', toggleDropdown);
+            if (userDetails) userDetails.addEventListener('click', toggleDropdown);
+
+            // Close dropdown when clicking outside
+            window.addEventListener('click', function (event) {
+                if (dropdown && !dropdown.contains(event.target)) {
+                    dropdownContent.classList.remove('show');
+                }
+            });
+        }
+
+        // Button functionality
+        function viewReports() {
+            openModal('viewReportsModal');
+        }
+
+        function viewSubmissions() {
+            showNotification('Navigating to submissions page...', 'success');
+            // In a real app, navigate to submissions page
+        }
+
+        function viewFlags() {
+            showNotification('Navigating to flags page...', 'success');
+            // In a real app, navigate to flags page
+        }
+
+        function viewPending() {
+            showNotification('Filtering to pending reviews...', 'success');
+            // In a real app, filter the current view
+        }
+
+        function viewResolved() {
+            showNotification('Filtering to resolved cases...', 'success');
+            // In a real app, filter the current view
+        }
+
+        async function changeTimePeriod(period) {
+            try {
+                showNotification(`Loading ${period} data...`, 'success');
+                const days = period === 'Last 7 Days' ? 7 : period === 'Last 30 Days' ? 30 : 90;
+                const trends = await window.adminDashboardData.getSubmissionTrends(days);
+                updateSubmissionTrends(trends);
+            } catch (error) {
+                console.error('Error changing time period:', error);
+                showNotification('Error loading data for selected period', 'error');
+            }
+        }
+
+        async function viewAllFlags() {
+            try {
+                openModal('allFlagsModal');
+                await loadAllFlags();
+            } catch (error) {
+                console.error('Error loading all flags:', error);
+                showNotification('Error loading flags. Please try again.', 'error');
+            }
+        }
+
+        function reviewCase(caseId) {
+            // Populate modal with case data
+            document.getElementById('caseId').value = caseId;
+
+            // Find the flag data
+            if (dashboardData && dashboardData.flags) {
+                const flag = dashboardData.flags.find(f => f.id === caseId);
+                if (flag) {
+                    document.getElementById('studentName').value = flag.studentName || 'Unknown';
+                    document.getElementById('courseName').value = flag.courseId || 'Unknown';
+                    document.getElementById('assignmentName').value = flag.assignmentId || 'Unknown';
+                    document.getElementById('caseStatus').value = flag.status || 'pending';
+                }
+            }
+
+            openModal('reviewCaseModal');
+        }
+
+        async function viewAllActivity() {
+            try {
+                openModal('allActivityModal');
+                await loadAllActivity();
+            } catch (error) {
+                console.error('Error loading all activity:', error);
+                showNotification('Error loading activity. Please try again.', 'error');
+            }
+        }
+
+        // Modal functionality
+        document.addEventListener('DOMContentLoaded', function () {
+            // Modal elements
+            const modals = document.querySelectorAll('.modal');
+            const closeModalButtons = document.querySelectorAll('.close-modal, .close-modal-btn');
+
+            // Open modal function
+            window.openModal = function (modalId) {
+                document.getElementById(modalId).style.display = 'flex';
+            }
+
+            // Close modal function
+            window.closeModal = function (modalId) {
+                document.getElementById(modalId).style.display = 'none';
+            }
+
+            // Close modals when clicking outside
+            window.addEventListener('click', function (event) {
+                modals.forEach(modal => {
+                    if (event.target === modal) {
+                        modal.style.display = 'none';
+                    }
+                });
+            });
+
+            // Close button event listeners
+            closeModalButtons.forEach(button => {
+                button.addEventListener('click', function () {
+                    const modal = this.closest('.modal');
+                    if (modal) {
+                        modal.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // Button functionality updates
+        function viewReports() {
+            openModal('viewReportsModal');
+        }
+
+        function reviewCase(caseId) {
+            // In a real app, you would fetch case details
+            document.getElementById('caseId').value = caseId;
+            document.getElementById('studentName').value = 'Alex Thompson';
+            document.getElementById('courseName').value = 'Psychology 101';
+            document.getElementById('assignmentName').value = 'Research Paper';
+            openModal('reviewCaseModal');
+        }
+
+        // Modal actions
+        async function generateReport() {
+            try {
+                const reportType = document.getElementById('reportType').value;
+                const dateRange = document.getElementById('dateRange').value;
+
+                showNotification('Generating report...', 'success');
+
+                // In a real app, you would call the report generation API
+                // For demo, we'll simulate report generation
+                setTimeout(() => {
+                    showNotification(`${reportType} report for ${dateRange} generated successfully!`, 'success');
+                }, 2000);
+
+                closeModal('viewReportsModal');
+            } catch (error) {
+                console.error('Error generating report:', error);
+                showNotification('Error generating report. Please try again.', 'error');
+            }
+        }
+
+        async function saveCaseReview() {
+            try {
+                const caseId = document.getElementById('caseId').value;
+                const status = document.getElementById('caseStatus').value;
+                const notes = document.getElementById('caseNotes').value;
+
+                if (!caseId) {
+                    showNotification('Invalid case ID', 'error');
+                    return;
+                }
+
+                showNotification('Saving case review...', 'success');
+
+                // Update the flag in Firestore
+                await window.db.collection('flags').doc(caseId).update({
+                    status: status,
+                    reviewNotes: notes,
+                    reviewerId: currentUser?.id || 'admin-001',
+                    reviewerName: currentUser?.data()?.displayName || 'Admin',
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+                // Add activity log entry
+                await window.db.collection('activity_log').add({
+                    type: 'case_reviewed',
+                    title: 'Case review updated',
+                    description: `Case ${caseId} status changed to ${status}`,
+                    userId: currentUser?.id || 'admin-001',
+                    userName: currentUser?.data()?.displayName || 'Admin',
+                    targetId: caseId,
+                    targetType: 'flag',
+                    metadata: {
+                        newStatus: status,
+                        notes: notes
+                    },
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+                showNotification(`Case ${caseId} review saved successfully.`, 'success');
+                closeModal('reviewCaseModal');
+
+                // Refresh the flags table
+                const flags = await window.adminDashboardData.getRecentFlags();
+                updateFlagsTable(flags);
+
+            } catch (error) {
+                console.error('Error saving case review:', error);
+                showNotification('Error saving case review. Please try again.', 'error');
+            }
+        }
+
+        // Notification system
+        function showNotification(message, type) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = 'notification ' + type;
+            notification.classList.add('show');
+
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Enhanced table functionality
+        let currentSortColumn = -1;
+        let sortDirection = 'asc';
+
+        function sortTable(columnIndex) {
+            const table = document.getElementById('flagsTable');
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            const headers = table.querySelectorAll('th.sortable');
+
+            // Reset sort indicators
+            headers.forEach(header => {
+                header.classList.remove('sort-asc', 'sort-desc');
+            });
+
+            // Determine sort direction
+            if (currentSortColumn === columnIndex) {
+                sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                sortDirection = 'asc';
+                currentSortColumn = columnIndex;
+            }
+
+            // Update sort indicator
+            headers[columnIndex].classList.add(sortDirection === 'asc' ? 'sort-asc' : 'sort-desc');
+
+            // Sort rows
+            rows.sort((a, b) => {
+                const aText = a.cells[columnIndex].textContent.trim();
+                const bText = b.cells[columnIndex].textContent.trim();
+
+                // Handle numeric values
+                const aNum = parseFloat(aText.replace(/[^0-9.-]+/g, ""));
+                const bNum = parseFloat(bText.replace(/[^0-9.-]+/g, ""));
+
+                if (!isNaN(aNum) && !isNaN(bNum)) {
+                    return sortDirection === 'asc' ? aNum - bNum : bNum - aNum;
+                }
+
+                // Handle text values
+                return sortDirection === 'asc' ?
+                    aText.localeCompare(bText) :
+                    bText.localeCompare(aText);
+            });
+
+            // Re-append sorted rows
+            rows.forEach(row => tbody.appendChild(row));
+        }
+
+        function filterTable() {
+            const searchInput = document.getElementById('flagSearch');
+            const statusFilter = document.getElementById('statusFilter');
+            const table = document.getElementById('flagsTable');
+            const tbody = table.querySelector('tbody');
+            const rows = tbody.querySelectorAll('tr');
+
+            const searchTerm = searchInput.value.toLowerCase();
+            const statusValue = statusFilter.value.toLowerCase();
+
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                const statusCell = row.querySelector('.status-badge');
+                let matchesSearch = false;
+                let matchesStatus = true;
+
+                // Check search term
+                cells.forEach(cell => {
+                    if (cell.textContent.toLowerCase().includes(searchTerm)) {
+                        matchesSearch = true;
+                    }
+                });
+
+                // Check status filter
+                if (statusValue) {
+                    const statusClass = statusCell.className;
+                    if (!statusClass.includes(statusValue)) {
+                        matchesStatus = false;
+                    }
+                }
+
+                // Show/hide row based on filters
+                if (matchesSearch && matchesStatus) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // Clean up charts and listeners when page unloads
+        function cleanup() {
+            if (submissionChart) {
+                submissionChart.destroy();
+                submissionChart = null;
+            }
+
+            if (window.adminDashboardData) {
+                window.adminDashboardData.cleanup();
+            }
+        }
+
+        // Load all flags for the modal
+        async function loadAllFlags() {
+            try {
+                const tableBody = document.getElementById('allFlagsTableBody');
+                tableBody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 20px;"><div style="display: flex; align-items: center; justify-content: center; gap: 10px;"><div class="spinner"></div><span>Loading all flags...</span></div></td></tr>';
+
+                // Get all flags from Firestore
+                const snapshot = await window.db.collection('flags')
+                    .orderBy('createdAt', 'desc')
+                    .limit(100)
+                    .get();
+
+                const flags = snapshot.docs.map(doc => ({
+                    id: doc.id,
+                    ...doc.data(),
+                    createdAt: doc.data().createdAt?.toDate?.() || new Date()
+                }));
+
+                displayAllFlags(flags);
+            } catch (error) {
+                console.error('Error loading all flags:', error);
+                const tableBody = document.getElementById('allFlagsTableBody');
+                tableBody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 20px; color: #dc3545;">Error loading flags. Please try again.</td></tr>';
+            }
+        }
+
+        // Display all flags in the modal table
+        function displayAllFlags(flags) {
+            const tableBody = document.getElementById('allFlagsTableBody');
+
+            if (flags.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 20px;">No flags found</td></tr>';
+                return;
+            }
+
+            tableBody.innerHTML = flags.map(flag => `
+                <tr data-flag-id="${flag.id}" data-status="${flag.status}" data-type="${flag.flagType}">
+                    <td><strong>#${flag.id}</strong></td>
+                    <td>${flag.studentName || 'Unknown'}</td>
+                    <td><span class="badge badge-info">${flag.flagType || 'Unknown'}</span></td>
+                    <td><span class="status-badge ${window.adminDashboardData.getStatusBadgeClass(flag.status)}">${flag.status || 'Unknown'}</span></td>
+                    <td><span class="badge ${getPriorityClass(flag.priority)}">${flag.priority || 'Medium'}</span></td>
+                    <td>${formatDate(flag.createdAt)}</td>
+                    <td>
+                        <button class="action-btn btn-sm" onclick="reviewCase('${flag.id}')" style="padding: 4px 8px; font-size: 12px;">
+                            ${flag.status === 'resolved' ? 'View' : 'Review'}
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Load all activity for the modal
+        async function loadAllActivity() {
+            try {
+                const activityList = document.getElementById('allActivityList');
+                activityList.innerHTML = '<li class="activity-item"><div class="activity-content" style="text-align: center; padding: 20px;"><div style="display: flex; align-items: center; justify-content: center; gap: 10px;"><div class="spinner"></div><span>Loading all activity...</span></div></div></li>';
+
+                // Get all activity from Firestore
+                const snapshot = await window.db.collection('activity_log')
+                    .orderBy('createdAt', 'desc')
+                    .limit(50)
+                    .get();
+
+                const activities = snapshot.docs.map(doc => ({
+                    id: doc.id,
+                    ...doc.data(),
+                    createdAt: doc.data().createdAt?.toDate?.() || new Date()
+                }));
+
+                displayAllActivity(activities);
+            } catch (error) {
+                console.error('Error loading all activity:', error);
+                const activityList = document.getElementById('allActivityList');
+                activityList.innerHTML = '<li class="activity-item"><div class="activity-content" style="text-align: center; padding: 20px; color: #dc3545;">Error loading activity. Please try again.</div></li>';
+            }
+        }
+
+        // Display all activity in the modal
+        function displayAllActivity(activities) {
+            const activityList = document.getElementById('allActivityList');
+
+            if (activities.length === 0) {
+                activityList.innerHTML = '<li class="activity-item"><div class="activity-content" style="text-align: center; padding: 20px;">No activity found</div></li>';
+                return;
+            }
+
+            activityList.innerHTML = activities.map(activity => `
+                <li class="activity-item" data-type="${activity.type}" data-date="${activity.createdAt.toISOString()}">
+                    <div class="activity-icon" style="background: ${window.adminDashboardData.getActivityIconColor(activity.type)};">
+                        ${window.adminDashboardData.getActivityIcon(activity.type)}
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">${activity.title}</div>
+                        <div class="activity-desc">${activity.description}</div>
+                        <div class="activity-time">
+                            ${formatDate(activity.createdAt)} - ${window.adminDashboardData.formatTimeAgo(activity.createdAt)}
+                        </div>
+                        ${activity.userId && activity.userId !== 'system' ? `<div style="font-size: 0.8rem; color: #999; margin-top: 4px;">By: ${activity.userName || 'Unknown User'}</div>` : ''}
+                    </div>
+                </li>
+            `).join('');
+        }
+
+        // Filter functions for the modals
+        function filterAllFlags() {
+            const searchTerm = document.getElementById('allFlagsSearch').value.toLowerCase();
+            const statusFilter = document.getElementById('allFlagsStatusFilter').value;
+            const typeFilter = document.getElementById('allFlagsTypeFilter').value;
+            const rows = document.querySelectorAll('#allFlagsTableBody tr[data-flag-id]');
+
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                const status = row.getAttribute('data-status');
+                const type = row.getAttribute('data-type');
+
+                const matchesSearch = text.includes(searchTerm);
+                const matchesStatus = !statusFilter || status === statusFilter;
+                const matchesType = !typeFilter || type === typeFilter;
+
+                row.style.display = (matchesSearch && matchesStatus && matchesType) ? '' : 'none';
+            });
+        }
+
+        function filterAllActivity() {
+            const searchTerm = document.getElementById('allActivitySearch').value.toLowerCase();
+            const typeFilter = document.getElementById('allActivityTypeFilter').value;
+            const dateFilter = document.getElementById('allActivityDateFilter').value;
+            const items = document.querySelectorAll('#allActivityList .activity-item[data-type]');
+
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+            const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                const type = item.getAttribute('data-type');
+                const dateStr = item.getAttribute('data-date');
+                const itemDate = new Date(dateStr);
+
+                const matchesSearch = text.includes(searchTerm);
+                const matchesType = !typeFilter || type === typeFilter;
+
+                let matchesDate = true;
+                if (dateFilter === 'today') {
+                    matchesDate = itemDate >= today;
+                } else if (dateFilter === 'week') {
+                    matchesDate = itemDate >= weekAgo;
+                } else if (dateFilter === 'month') {
+                    matchesDate = itemDate >= monthAgo;
+                }
+
+                item.style.display = (matchesSearch && matchesType && matchesDate) ? '' : 'none';
+            });
+        }
+
+        // Table sorting for all flags
+        let allFlagsSortColumn = -1;
+        let allFlagsSortDirection = 'asc';
+
+        function sortAllFlagsTable(columnIndex) {
+            const table = document.getElementById('allFlagsTable');
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr[data-flag-id]'));
+
+            if (allFlagsSortColumn === columnIndex) {
+                allFlagsSortDirection = allFlagsSortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                allFlagsSortDirection = 'asc';
+                allFlagsSortColumn = columnIndex;
+            }
+
+            rows.sort((a, b) => {
+                const aText = a.cells[columnIndex].textContent.trim();
+                const bText = b.cells[columnIndex].textContent.trim();
+
+                const result = aText.localeCompare(bText);
+                return allFlagsSortDirection === 'asc' ? result : -result;
+            });
+
+            rows.forEach(row => tbody.appendChild(row));
+        }
+
+        // Export functions
+        function exportFlags() {
+            showNotification('Exporting flags to CSV...', 'success');
+            // In a real app, this would generate and download a CSV file
+        }
+
+        function exportActivity() {
+            showNotification('Exporting activity to CSV...', 'success');
+            // In a real app, this would generate and download a CSV file
+        }
+
+        // Helper functions
+        function getPriorityClass(priority) {
+            const classes = {
+                'low': 'badge-secondary',
+                'medium': 'badge-warning',
+                'high': 'badge-danger',
+                'critical': 'badge-danger'
+            };
+            return classes[priority] || 'badge-warning';
+        }
+
+        function formatDate(date) {
+            if (!date) return 'Unknown';
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // Add cleanup listener
+        window.addEventListener('beforeunload', cleanup);
+    </script>
+</body>
+
+</html>

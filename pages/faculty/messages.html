@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages - AcademicGuard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/styles.css">
+    <style>
+        :root {
+            --primary: #4a90e2;
+            --secondary: #00c6ff;
+            --accent: #50c878;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --success: #28a745;
+            --purple: #6f42c1;
+            --indigo: #6610f2;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
+            margin: 0;
+            padding: 0;
+            color: #333;
+            min-height: 100vh;
+            padding-top: 80px;
+            padding-bottom: 80px;
+        }
+        
+        /* Header Styles */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+        
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--indigo));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 10px rgba(74, 144, 226, 0.3);
+        }
+        
+        .user-details {
+            text-align: right;
+        }
+        
+        .user-name {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--dark);
+        }
+        
+        .user-role {
+            font-size: 0.85rem;
+            color: #666;
+        }
+        
+        /* Main Content Styles */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 30px;
+        }
+        
+        /* Content Area */
+        .content {
+            flex: 1;
+            padding: 30px 0;
+            overflow-y: auto;
+        }
+        
+        /* Page Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--dark);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--indigo));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(74, 144, 226, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(74, 144, 226, 0.4);
+        }
+        
+        /* Messages Layout */
+        .messages-layout {
+            display: flex;
+            gap: 25px;
+            height: calc(100vh - 250px);
+        }
+        
+        /* Conversations List */
+        .conversations-list {
+            flex: 1;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+        
+        .conversations-header {
+            padding: 25px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .conversations-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .conversations-search {
+            padding: 20px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+        
+        .conversations-container {
+            flex: 1;
+            overflow-y: auto;
+        }
+        
+        .conversation-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid #f5f5f5;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .conversation-item:hover, .conversation-item.active {
+            background: rgba(74, 144, 226, 0.05);
+        }
+        
+        .conversation-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--indigo));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(74, 144, 226, 0.2);
+        }
+        
+        .conversation-info {
+            flex: 1;
+        }
+        
+        .conversation-name {
+            font-weight: 600;
+            margin-bottom: 3px;
+            color: var(--dark);
+        }
+        
+        .conversation-preview {
+            color: #888;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .conversation-time {
+            color: #bbb;
+            font-size: 0.8rem;
+        }
+        
+        /* Chat Area */
+        .chat-area {
+            flex: 2;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+        
+        .chat-header {
+            padding: 25px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .chat-header-info {
+            flex: 1;
+        }
+        
+        .chat-header-name {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--dark);
+        }
+        
+        .chat-header-role {
+            color: #888;
+            font-size: 0.9rem;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .message {
+            max-width: 70%;
+            padding: 20px;
+            border-radius: 15px;
+            position: relative;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .message-received {
+            background: #f0f2f5;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .message-sent {
+            background: linear-gradient(135deg, var(--primary), var(--indigo));
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .message-sender {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .message-content {
+            line-height: 1.5;
+        }
+        
+        .message-time {
+            font-size: 0.8rem;
+            text-align: right;
+            margin-top: 10px;
+        }
+        
+        .message-time-received {
+            color: #888;
+        }
+        
+        .message-time-sent {
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .chat-input {
+            padding: 25px;
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            gap: 15px;
+        }
+        
+        .message-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .message-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+        
+        .send-button {
+            background: linear-gradient(135deg, var(--primary), var(--indigo));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(74, 144, 226, 0.3);
+        }
+        
+        .send-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(74, 144, 226, 0.4);
+        }
+        
+        /* Empty State */
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px;
+            color: #888;
+        }
+        
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+        
+        .empty-state-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            padding: 10px 20px;
+            z-index: 100;
+            display: flex;
+            gap: 15px;
+        }
+        
+        .nav-item-bottom {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            text-decoration: none;
+            color: #666;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 8px 12px;
+            border-radius: 20px;
+            min-width: 50px;
+            transition: all 0.2s ease;
+        }
+        
+        .nav-item-bottom.active {
+            color: #4a90e2;
+            background: rgba(74, 144, 226, 0.1);
+        }
+        
+        .nav-item-bottom i {
+            font-size: 1rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .content {
+                padding: 20px 15px;
+            }
+            
+            .messages-layout {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .conversations-list {
+                height: 300px;
+            }
+            
+            .chat-container {
+                height: 400px;
+            }
+            
+            .bottom-nav {
+                gap: 5px;
+                padding: 8px 15px;
+            }
+            
+            .nav-item-bottom {
+                padding: 6px 8px;
+                min-width: 40px;
+                font-size: 0.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-title">Messages</div>
+        <div class="user-info">
+            <div class="user-details">
+                <div class="user-name">Alex Thompson</div>
+                <div class="user-role">Computer Science Major</div>
+            </div>
+            <div class="user-avatar">AT</div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Content -->
+        <div class="content">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1 class="page-title">Inbox</h1>
+                <button class="btn-primary">New Message</button>
+            </div>
+            
+            <!-- Messages Layout -->
+            <div class="messages-layout">
+                <!-- Conversations List -->
+                <div class="conversations-list">
+                    <div class="conversations-header">
+                        <h2 class="conversations-title">Conversations</h2>
+                    </div>
+                    <div class="conversations-search">
+                        <input type="text" class="search-input" placeholder="Search conversations...">
+                    </div>
+                    <div class="conversations-container">
+                        <div class="conversation-item active">
+                            <div class="conversation-avatar" style="background: linear-gradient(135deg, #4a90e2, #6610f2);">MC</div>
+                            <div class="conversation-info">
+                                <div class="conversation-name">Prof. Michael Chen</div>
+                                <div class="conversation-preview">Your research paper has been reviewed...</div>
+                            </div>
+                            <div class="conversation-time">2h ago</div>
+                        </div>
+                        <div class="conversation-item">
+                            <div class="conversation-avatar" style="background: linear-gradient(135deg, #50c878, #4a90e2);">ER</div>
+                            <div class="conversation-info">
+                                <div class="conversation-name">Dr. Emily Rodriguez</div>
+                                <div class="conversation-preview">Regarding your appeal request...</div>
+                            </div>
+                            <div class="conversation-time">1d ago</div>
+                        </div>
+                        <div class="conversation-item">
+                            <div class="conversation-avatar" style="background: linear-gradient(135deg, #00c6ff, #6610f2);">SJ</div>
+                            <div class="conversation-info">
+                                <div class="conversation-name">Sarah Johnson</div>
+                                <div class="conversation-preview">System maintenance scheduled...</div>
+                            </div>
+                            <div class="conversation-time">2d ago</div>
+                        </div>
+                        <div class="conversation-item">
+                            <div class="conversation-avatar" style="background: linear-gradient(135deg, #ffc107, #4a90e2);">CS</div>
+                            <div class="conversation-info">
+                                <div class="conversation-name">Course Assistant</div>
+                                <div class="conversation-preview">Assignment deadline extended...</div>
+                            </div>
+                            <div class="conversation-time">3d ago</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Chat Area -->
+                <div class="chat-area">
+                    <div class="chat-header">
+                        <div class="conversation-avatar" style="width: 50px; height: 50px; background: linear-gradient(135deg, #4a90e2, #6610f2);">MC</div>
+                        <div class="chat-header-info">
+                            <div class="chat-header-name">Prof. Michael Chen</div>
+                            <div class="chat-header-role">Computer Science Department</div>
+                        </div>
+                    </div>
+                    <div class="chat-messages">
+                        <div class="message message-received">
+                            <div class="message-sender">Prof. Michael Chen</div>
+                            <div class="message-content">
+                                Hello Alex, I've reviewed your research paper submission for CS 202. Overall, it's well-written and demonstrates good understanding of the concepts.
+                            </div>
+                            <div class="message-time message-time-received">Oct 3, 2025, 2:30 PM</div>
+                        </div>
+                        
+                        <div class="message message-sent">
+                            <div class="message-sender">You</div>
+                            <div class="message-content">
+                                Thank you, Professor Chen. I appreciate your feedback. I look forward to hearing any specific areas for improvement.
+                            </div>
+                            <div class="message-time message-time-sent">Oct 3, 2025, 2:45 PM</div>
+                        </div>
+                        
+                        <div class="message message-received">
+                            <div class="message-sender">Prof. Michael Chen</div>
+                            <div class="message-content">
+                                I noticed some similarities with external sources that you may want to address. I've flagged a few sections for your review. Please take a look at the detailed feedback in the submission system.
+                            </div>
+                            <div class="message-time message-time-received">Oct 3, 2025, 3:15 PM</div>
+                        </div>
+                        
+                        <div class="message message-sent">
+                            <div class="message-sender">You</div>
+                            <div class="message-content">
+                                I understand. I'll review the flagged sections and make the necessary revisions. Thank you for bringing this to my attention.
+                            </div>
+                            <div class="message-time message-time-sent">Oct 3, 2025, 3:30 PM</div>
+                        </div>
+                        
+                        <div class="message message-received">
+                            <div class="message-sender">Prof. Michael Chen</div>
+                            <div class="message-content">
+                                You're welcome. If you have any questions about the feedback or need clarification on any points, please don't hesitate to reach out. I'm here to help you succeed.
+                            </div>
+                            <div class="message-time message-time-received">Oct 3, 2025, 4:00 PM</div>
+                        </div>
+                    </div>
+                    <div class="chat-input">
+                        <input type="text" class="message-input" placeholder="Type your message...">
+                        <button class="send-button">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-item-bottom" data-page="dashboard">
+            <span>Dashboard</span>
+        </a>
+        <a href="courses.html" class="nav-item-bottom" data-page="courses">
+            <span>Courses</span>
+        </a>
+        <a href="assignments.html" class="nav-item-bottom" data-page="assignments">
+            <span>Assignments</span>
+        </a>
+        <a href="flags.html" class="nav-item-bottom" data-page="flags">
+            <span>Flags</span>
+        </a>
+        <a href="messages.html" class="nav-item-bottom active" data-page="messages">
+            <span>Messages</span>
+        </a>
+    </nav>
+
+    <!-- Scripts -->
+    <script src="../../firebase-config.js"></script>
+    <script src="../../auth-utils.js"></script>
+    <script src="../../dashboard-auth.js"></script>
+    <script src="../../firestore-database.js"></script>
+    <script src="../../firestore-queries.js"></script>
+    <script src="../../setup-admin-dashboard-data.js"></script>
+    <script src="../../setup-faculty-dashboard-data.js"></script>
+    <script src="../../faculty-pages-data.js"></script>
+    <script src="../../setup-complete-faculty-dashboard.js"></script>
+
+    <script>
+        // Faculty Messages Page Dynamic Data Management
+        let messagesData = null;
+        let currentConversation = null;
+        let isLoading = false;
+
+        // Initialize messages page when DOM loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeFacultyMessages();
+            setupEventListeners();
+        });
+
+        async function initializeFacultyMessages() {
+            if (isLoading) return;
+            isLoading = true;
+
+            try {
+                showLoadingState();
+                
+                // Wait for faculty data system to be ready
+                await waitForFacultyDataSystem();
+                
+                // Load messages data
+                messagesData = await window.getFacultyMessagesData();
+                
+                // Update UI with real data
+                updateMessagesUI(messagesData);
+                
+                console.log('Faculty messages page initialized with real data');
+            } catch (error) {
+                console.error('Error initializing faculty messages:', error);
+                showErrorState();
+            } finally {
+                isLoading = false;
+            }
+        }
+
+        function waitForFacultyDataSystem() {
+            return new Promise((resolve) => {
+                const checkSystem = () => {
+                    if (window.facultyPagesData && window.getFacultyMessagesData) {
+                        resolve();
+                    } else {
+                        setTimeout(checkSystem, 100);
+                    }
+                };
+                checkSystem();
+            });
+        }
+
+        function showLoadingState() {
+            const conversationsContainer = document.querySelector('.conversations-container');
+            if (conversationsContainer) {
+                conversationsContainer.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #666;">
+                        Loading conversations...
+                    </div>
+                `;
+            }
+        }
+
+        function updateMessagesUI(data) {
+            if (!data || !data.conversations) {
+                showNoMessagesState();
+                return;
+            }
+
+            renderConversations(data.conversations);
+            updatePageStats(data);
+            
+            // Select first conversation by default
+            if (data.conversations.length > 0) {
+                selectConversation(data.conversations[0]);
+            }
+        }
+
+        function renderConversations(conversations) {
+            const conversationsContainer = document.querySelector('.conversations-container');
+            if (!conversationsContainer) return;
+
+            if (conversations.length === 0) {
+                conversationsContainer.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #666;">
+                        <div style="font-size: 1.2rem; margin-bottom: 10px;">No conversations yet</div>
+                        <div style="color: #999;">Messages will appear here when you receive them.</div>
+                    </div>
+                `;
+                return;
+            }
+
+            conversationsContainer.innerHTML = conversations.map(conversation => 
+                createConversationItem(conversation)
+            ).join('');
+        }
+
+        function createConversationItem(conversation) {
+            const timeAgo = window.facultyPagesData ? 
+                window.facultyPagesData.formatTimeAgo(conversation.lastActivity) : 
+                'Recently';
+
+            const initials = conversation.participantName
+                .split(' ')
+                .map(name => name.charAt(0))
+                .join('')
+                .toUpperCase()
+                .substring(0, 2);
+
+            const unreadBadge = conversation.unreadCount > 0 ? 
+                `<div style="background: #dc3545; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: bold;">${conversation.unreadCount}</div>` : 
+                '';
+
+            return `
+                <div class="conversation-item" data-conversation-id="${conversation.id}" onclick="selectConversation(${JSON.stringify(conversation).replace(/"/g, '&quot;')})">
+                    <div class="conversation-avatar">${initials}</div>
+                    <div class="conversation-info">
+                        <div class="conversation-name">${conversation.participantName}</div>
+                        <div class="conversation-preview">${conversation.lastMessage}</div>
+                    </div>
+                    <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 5px;">
+                        <div class="conversation-time">${timeAgo}</div>
+                        ${unreadBadge}
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectConversation(conversation) {
+            // Remove active class from all conversations
+            document.querySelectorAll('.conversation-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            // Add active class to selected conversation
+            const selectedItem = document.querySelector(`[data-conversation-id="${conversation.id}"]`);
+            if (selectedItem) {
+                selectedItem.classList.add('active');
+            }
+
+            currentConversation = conversation;
+            renderChatArea(conversation);
+        }
+
+        function renderChatArea(conversation) {
+            const chatHeader = document.querySelector('.chat-header');
+            const chatMessages = document.querySelector('.chat-messages');
+
+            if (!chatHeader || !chatMessages) return;
+
+            // Update chat header
+            const initials = conversation.participantName
+                .split(' ')
+                .map(name => name.charAt(0))
+                .join('')
+                .toUpperCase()
+                .substring(0, 2);
+
+            chatHeader.innerHTML = `
+                <div class="conversation-avatar" style="width: 50px; height: 50px;">${initials}</div>
+                <div class="chat-header-info">
+                    <div class="chat-header-name">${conversation.participantName}</div>
+                    <div class="chat-header-role">${conversation.participantRole || 'Student'}</div>
+                </div>
+            `;
+
+            // Generate mock messages for the conversation
+            const messages = generateMockMessages(conversation);
+            
+            chatMessages.innerHTML = messages.map(message => createMessageElement(message)).join('');
+            
+            // Scroll to bottom
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function generateMockMessages(conversation) {
+            const messages = [
+                {
+                    sender: conversation.participantName,
+                    content: conversation.lastMessage,
+                    timestamp: conversation.lastActivity,
+                    isReceived: true
+                },
+                {
+                    sender: 'You',
+                    content: 'Thank you for reaching out. I\'ll review this and get back to you shortly.',
+                    timestamp: new Date(conversation.lastActivity.getTime() + 15 * 60 * 1000),
+                    isReceived: false
+                }
+            ];
+
+            // Add more context-appropriate messages based on conversation content
+            if (conversation.lastMessage.includes('assignment')) {
+                messages.unshift({
+                    sender: conversation.participantName,
+                    content: 'I have a question about the recent assignment submission requirements.',
+                    timestamp: new Date(conversation.lastActivity.getTime() - 30 * 60 * 1000),
+                    isReceived: true
+                });
+            } else if (conversation.lastMessage.includes('plagiarism') || conversation.lastMessage.includes('flag')) {
+                messages.unshift({
+                    sender: conversation.participantName,
+                    content: 'I received a notification about a plagiarism flag on my submission. Could you help me understand what this means?',
+                    timestamp: new Date(conversation.lastActivity.getTime() - 45 * 60 * 1000),
+                    isReceived: true
+                });
+            }
+
+            return messages.sort((a, b) => a.timestamp - b.timestamp);
+        }
+
+        function createMessageElement(message) {
+            const messageClass = message.isReceived ? 'message-received' : 'message-sent';
+            const timeClass = message.isReceived ? 'message-time-received' : 'message-time-sent';
+            
+            const formattedTime = message.timestamp.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+                hour: 'numeric',
+                minute: '2-digit'
+            });
+
+            return `
+                <div class="message ${messageClass}">
+                    <div class="message-sender">${message.sender}</div>
+                    <div class="message-content">${message.content}</div>
+                    <div class="message-time ${timeClass}">${formattedTime}</div>
+                </div>
+            `;
+        }
+
+        function setupEventListeners() {
+            // Search functionality
+            const searchInput = document.querySelector('.search-input');
+            if (searchInput) {
+                searchInput.addEventListener('input', handleSearch);
+            }
+
+            // Message input and send button
+            const messageInput = document.querySelector('.message-input');
+            const sendButton = document.querySelector('.send-button');
+
+            if (messageInput && sendButton) {
+                sendButton.addEventListener('click', sendMessage);
+                messageInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        sendMessage();
+                    }
+                });
+            }
+
+            // New message button
+            const newMessageBtn = document.querySelector('.btn-primary');
+            if (newMessageBtn) {
+                newMessageBtn.addEventListener('click', () => {
+                    alert('New message functionality would be implemented here');
+                });
+            }
+        }
+
+        function handleSearch(event) {
+            const searchTerm = event.target.value.toLowerCase().trim();
+            
+            if (!messagesData || !messagesData.conversations) return;
+
+            const filteredConversations = messagesData.conversations.filter(conversation => 
+                conversation.participantName.toLowerCase().includes(searchTerm) ||
+                conversation.lastMessage.toLowerCase().includes(searchTerm)
+            );
+
+            renderConversations(filteredConversations);
+        }
+
+        function sendMessage() {
+            const messageInput = document.querySelector('.message-input');
+            if (!messageInput || !currentConversation) return;
+
+            const messageText = messageInput.value.trim();
+            if (!messageText) return;
+
+            // Add message to chat
+            const chatMessages = document.querySelector('.chat-messages');
+            if (chatMessages) {
+                const newMessage = {
+                    sender: 'You',
+                    content: messageText,
+                    timestamp: new Date(),
+                    isReceived: false
+                };
+
+                const messageElement = createMessageElement(newMessage);
+                chatMessages.insertAdjacentHTML('beforeend', messageElement);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            // Clear input
+            messageInput.value = '';
+
+            // In a real implementation, you would send this to the backend
+            console.log('Sending message:', messageText, 'to:', currentConversation.participantName);
+        }
+
+        function updatePageStats(data) {
+            // Update page title with unread count
+            const pageTitle = document.querySelector('.page-title');
+            if (pageTitle && data.messageStats) {
+                const unreadCount = data.messageStats.unreadMessages || 0;
+                pageTitle.textContent = unreadCount > 0 ? 
+                    `Inbox (${unreadCount} unread)` : 
+                    'Inbox';
+            }
+        }
+
+        function showNoMessagesState() {
+            const conversationsContainer = document.querySelector('.conversations-container');
+            if (conversationsContainer) {
+                conversationsContainer.innerHTML = `
+                    <div style="text-align: center; padding: 60px 20px;">
+                        <div style="font-size: 3rem; margin-bottom: 20px;">💬</div>
+                        <div style="font-size: 1.3rem; color: #666; margin-bottom: 10px;">No messages yet</div>
+                        <div style="color: #999;">Messages from students will appear here.</div>
+                    </div>
+                `;
+            }
+
+            // Show empty state in chat area
+            const chatArea = document.querySelector('.chat-area');
+            if (chatArea) {
+                chatArea.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📨</div>
+                        <div class="empty-state-title">Select a conversation</div>
+                        <div>Choose a conversation from the list to start messaging.</div>
+                    </div>
+                `;
+            }
+        }
+
+        function showErrorState() {
+            const conversationsContainer = document.querySelector('.conversations-container');
+            if (conversationsContainer) {
+                conversationsContainer.innerHTML = `
+                    <div style="text-align: center; padding: 40px;">
+                        <div style="font-size: 1.2rem; color: #dc3545; margin-bottom: 10px;">Error loading messages</div>
+                        <div style="color: #999; margin-bottom: 20px;">Please refresh the page or try again later.</div>
+                        <button class="btn-outline" onclick="location.reload()">Refresh Page</button>
+                    </div>
+                `;
+            }
+        }
+
+        // Auto-refresh messages data every 30 seconds
+        setInterval(() => {
+            if (!isLoading) {
+                initializeFacultyMessages();
+            }
+        }, 30 * 1000);
+
+        // Refresh data when page becomes visible again
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && !isLoading) {
+                initializeFacultyMessages();
+            }
+        });
+    </script>
+</body>
+</html>

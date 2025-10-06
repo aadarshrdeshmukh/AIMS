@@ -1,0 +1,77 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "**/*.md",
+      "test-*.html",
+      "test-*.js",
+      "populate-test-data.js",
+      "setup-firestore-indexes.js",
+      "quick-fix-no-indexes.js",
+      "verify-deployment.js",
+      "deploy.sh",
+      "DEPLOYMENT_*.md",
+      "TESTING_*.md",
+      "DASHBOARD_*.md"
+    ],
+    "rewrites": [
+      {
+        "source": "/admin",
+        "destination": "/pages/admin/dashboard.html"
+      },
+      {
+        "source": "/faculty",
+        "destination": "/pages/faculty/dashboard.html"
+      },
+      {
+        "source": "/student",
+        "destination": "/pages/student/dashboard.html"
+      },
+      {
+        "source": "/login",
+        "destination": "/pages/login.html"
+      },
+      {
+        "source": "/features",
+        "destination": "/pages/features.html"
+      },
+      {
+        "source": "/about",
+        "destination": "/pages/about.html"
+      },
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ],
+    "headers": [
+      {
+        "source": "**/*.@(js|css)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "max-age=31536000"
+          }
+        ]
+      },
+      {
+        "source": "**/*.@(html)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "max-age=3600"
+          }
+        ]
+      }
+    ],
+    "cleanUrls": true,
+    "trailingSlash": false
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  }
+}

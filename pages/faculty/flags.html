@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flags - AcademicGuard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../assets/styles.css">
+    <style>
+        :root {
+            --primary: #4a90e2;
+            --secondary: #00c6ff;
+            --accent: #50c878;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --success: #28a745;
+            --purple: #6f42c1;
+            --indigo: #6610f2;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
+            margin: 0;
+            padding: 0;
+            color: #333;
+            min-height: 100vh;
+            padding-top: 80px;
+            padding-bottom: 80px;
+        }
+
+        /* Header Styles */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--indigo));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 10px rgba(74, 144, 226, 0.3);
+        }
+
+        .user-details {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--dark);
+        }
+
+        .user-role {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 30px;
+        }
+
+        /* Content Area */
+        .content {
+            flex: 1;
+            padding: 30px 0;
+            overflow-y: auto;
+        }
+
+        /* Page Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--dark);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--indigo));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(74, 144, 226, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(74, 144, 226, 0.4);
+        }
+
+        /* Filters */
+        .filters {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+            border: 1px solid rgba(0, 0, 0, 0.03);
+        }
+
+        .filters-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .filters-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .filter-options {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .filter-select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+
+        /* Flags Table */
+        .flags-table-container {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0, 0, 0, 0.03);
+            overflow-x: auto;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .table-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .section-actions button {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-weight: 600;
+            color: #555;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .section-actions button:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        th {
+            font-weight: 600;
+            color: #666;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .similarity-bar {
+            height: 8px;
+            background: #eee;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .similarity-fill {
+            height: 100%;
+            border-radius: 4px;
+        }
+
+        .low-similarity {
+            background: var(--success);
+        }
+
+        .medium-similarity {
+            background: var(--warning);
+        }
+
+        .high-similarity {
+            background: var(--danger);
+        }
+
+        .status-badge {
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-new {
+            background: rgba(255, 193, 7, 0.15);
+            color: #856404;
+        }
+
+        .status-in-review {
+            background: rgba(74, 144, 226, 0.15);
+            color: #1a568c;
+        }
+
+        .status-resolved {
+            background: rgba(40, 167, 69, 0.15);
+            color: #155724;
+        }
+
+        .status-appealed {
+            background: rgba(108, 117, 125, 0.15);
+            color: #45484b;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary-action {
+            background: linear-gradient(135deg, var(--primary), var(--indigo));
+            color: white;
+        }
+
+        .btn-secondary-action {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-success-action {
+            background: linear-gradient(135deg, var(--success), #1e7e34);
+            color: white;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+            gap: 8px;
+        }
+
+        .pagination-btn {
+            padding: 10px 18px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 600;
+        }
+
+        .pagination-btn:hover {
+            background: #f8f9fa;
+            transform: translateY(-2px);
+        }
+
+        .pagination-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--indigo));
+            color: white;
+            border-color: var(--primary);
+            color: white;
+        }
+
+        /* Severity indicators */
+        .severity-high {
+            color: var(--danger);
+            font-weight: 700;
+        }
+
+        .severity-medium {
+            color: var(--warning);
+            font-weight: 700;
+        }
+
+        .severity-low {
+            color: var(--success);
+            font-weight: 700;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            padding: 10px 20px;
+            z-index: 100;
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-item-bottom {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            text-decoration: none;
+            color: #666;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 8px 12px;
+            border-radius: 20px;
+            min-width: 50px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item-bottom.active {
+            color: #4a90e2;
+            background: rgba(74, 144, 226, 0.1);
+        }
+
+        .nav-item-bottom i {
+            font-size: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .content {
+                padding: 20px 15px;
+            }
+
+            .filter-options {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .flags-table-container {
+                overflow-x: auto;
+            }
+
+            .bottom-nav {
+                gap: 5px;
+                padding: 8px 15px;
+            }
+
+            .nav-item-bottom {
+                padding: 6px 8px;
+                min-width: 40px;
+                font-size: 0.6rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-title">
+            <img src="../assets/logo.svg" alt="AIMS Logo" style="height: 40px;">
+        </div>
+        <div class="user-info">
+            <div class="user-details">
+                <div class="user-name">Prof. Michael Chen</div>
+                <div class="user-role">Computer Science Department</div>
+            </div>
+            <div class="user-avatar">MC</div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Content -->
+        <div class="content">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1 class="page-title">All Flagged Submissions</h1>
+                <button class="btn-primary">Export Report</button>
+            </div>
+
+            <!-- Filters -->
+            <div class="filters">
+                <div class="filters-header">
+                    <div class="filters-title">Filter Flags</div>
+                </div>
+                <div class="filter-options">
+                    <div class="filter-group">
+                        <label class="filter-label">Status</label>
+                        <select class="filter-select">
+                            <option>All Statuses</option>
+                            <option>New</option>
+                            <option>In Review</option>
+                            <option>Resolved</option>
+                            <option>Appealed</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Severity</label>
+                        <select class="filter-select">
+                            <option>All Severities</option>
+                            <option>High (80%+)</option>
+                            <option>Medium (50-79%)</option>
+                            <option>Low (Below 50%)</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Course</label>
+                        <select class="filter-select">
+                            <option>All Courses</option>
+                            <option>CS 101 - Introduction to Programming</option>
+                            <option>PSY 101 - Introduction to Psychology</option>
+                            <option>ENG 201 - English Literature</option>
+                            <option>BIO 101 - Introduction to Biology</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Date Range</label>
+                        <select class="filter-select">
+                            <option>Last 7 Days</option>
+                            <option selected>Last 30 Days</option>
+                            <option>Last 90 Days</option>
+                            <option>All Time</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flags Table -->
+            <div class="flags-table-container">
+                <div class="table-header">
+                    <div class="table-title">Flagged Submissions</div>
+                    <div class="section-actions">
+                        <button class="btn-success-action">Export CSV</button>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Case ID</th>
+                            <th>Student</th>
+                            <th>Course</th>
+                            <th>Assignment</th>
+                            <th>Date Flagged</th>
+                            <th>Similarity</th>
+                            <th>Severity</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>#INT-2025-0483</td>
+                            <td>Alex Thompson</td>
+                            <td>PSY 101</td>
+                            <td>Research Paper</td>
+                            <td>Oct 5, 2025</td>
+                            <td>
+                                87%
+                                <div class="similarity-bar">
+                                    <div class="similarity-fill high-similarity" style="width: 87%"></div>
+                                </div>
+                            </td>
+                            <td><span class="severity-high">High</span></td>
+                            <td><span class="status-badge status-new">New</span></td>
+                            <td>
+                                <button class="action-btn btn-primary-action">Review</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#INT-2025-0479</td>
+                            <td>Jamie Smith</td>
+                            <td>CS 202</td>
+                            <td>Programming Project</td>
+                            <td>Oct 4, 2025</td>
+                            <td>
+                                76%
+                                <div class="similarity-bar">
+                                    <div class="similarity-fill medium-similarity" style="width: 76%"></div>
+                                </div>
+                            </td>
+                            <td><span class="severity-medium">Medium</span></td>
+                            <td><span class="status-badge status-in-review">In Review</span></td>
+                            <td>
+                                <button class="action-btn btn-secondary-action">View</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#INT-2025-0475</td>
+                            <td>Morgan Lee</td>
+                            <td>ENG 201</td>
+                            <td>Essay #2</td>
+                            <td>Oct 3, 2025</td>
+                            <td>
+                                92%
+                                <div class="similarity-bar">
+                                    <div class="similarity-fill high-similarity" style="width: 92%"></div>
+                                </div>
+                            </td>
+                            <td><span class="severity-high">High</span></td>
+                            <td><span class="status-badge status-resolved">Resolved</span></td>
+                            <td>
+                                <button class="action-btn btn-secondary-action">View</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#INT-2025-0471</td>
+                            <td>Casey Johnson</td>
+                            <td>BIO 101</td>
+                            <td>Lab Report</td>
+                            <td>Oct 2, 2025</td>
+                            <td>
+                                68%
+                                <div class="similarity-bar">
+                                    <div class="similarity-fill medium-similarity" style="width: 68%"></div>
+                                </div>
+                            </td>
+                            <td><span class="severity-medium">Medium</span></td>
+                            <td><span class="status-badge status-appealed">Appealed</span></td>
+                            <td>
+                                <button class="action-btn btn-secondary-action">View</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#INT-2025-0468</td>
+                            <td>Riley Brown</td>
+                            <td>CS 101</td>
+                            <td>Homework #4</td>
+                            <td>Oct 1, 2025</td>
+                            <td>
+                                54%
+                                <div class="similarity-bar">
+                                    <div class="similarity-fill medium-similarity" style="width: 54%"></div>
+                                </div>
+                            </td>
+                            <td><span class="severity-medium">Medium</span></td>
+                            <td><span class="status-badge status-new">New</span></td>
+                            <td>
+                                <button class="action-btn btn-primary-action">Review</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#INT-2025-0465</td>
+                            <td>Jordan Wilson</td>
+                            <td>PSY 101</td>
+                            <td>Quiz #3</td>
+                            <td>Sep 30, 2025</td>
+                            <td>
+                                42%
+                                <div class="similarity-bar">
+                                    <div class="similarity-fill low-similarity" style="width: 42%"></div>
+                                </div>
+                            </td>
+                            <td><span class="severity-low">Low</span></td>
+                            <td><span class="status-badge status-in-review">In Review</span></td>
+                            <td>
+                                <button class="action-btn btn-secondary-action">View</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#INT-2025-0462</td>
+                            <td>Quinn Davis</td>
+                            <td>ENG 201</td>
+                            <td>Research Paper</td>
+                            <td>Sep 29, 2025</td>
+                            <td>
+                                89%
+                                <div class="similarity-bar">
+                                    <div class="similarity-fill high-similarity" style="width: 89%"></div>
+                                </div>
+                            </td>
+                            <td><span class="severity-high">High</span></td>
+                            <td><span class="status-badge status-new">New</span></td>
+                            <td>
+                                <button class="action-btn btn-primary-action">Review</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#INT-2025-0459</td>
+                            <td>Taylor Miller</td>
+                            <td>CS 202</td>
+                            <td>Midterm Project</td>
+                            <td>Sep 28, 2025</td>
+                            <td>
+                                73%
+                                <div class="similarity-bar">
+                                    <div class="similarity-fill medium-similarity" style="width: 73%"></div>
+                                </div>
+                            </td>
+                            <td><span class="severity-medium">Medium</span></td>
+                            <td><span class="status-badge status-resolved">Resolved</span></td>
+                            <td>
+                                <button class="action-btn btn-secondary-action">View</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Pagination -->
+                <div class="pagination">
+                    <button class="pagination-btn active">1</button>
+                    <button class="pagination-btn">2</button>
+                    <button class="pagination-btn">3</button>
+                    <button class="pagination-btn">4</button>
+                    <button class="pagination-btn">5</button>
+                    <button class="pagination-btn">Next →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-item-bottom" data-page="dashboard">
+            <span>Dashboard</span>
+        </a>
+        <a href="courses.html" class="nav-item-bottom" data-page="courses">
+            <span>Courses</span>
+        </a>
+        <a href="assignments.html" class="nav-item-bottom" data-page="assignments">
+            <span>Assignments</span>
+        </a>
+        <a href="flags.html" class="nav-item-bottom active" data-page="flags">
+            <span>Flags</span>
+        </a>
+        <a href="messages.html" class="nav-item-bottom" data-page="messages">
+            <span>Messages</span>
+        </a>
+    </nav>
+
+    <!-- Scripts -->
+    <script src="../../firebase-config.js"></script>
+    <script src="../../auth-utils.js"></script>
+    <script src="../../dashboard-auth.js"></script>
+    <script src="../../firestore-database.js"></script>
+    <script src="../../firestore-queries.js"></script>
+    <script src="../../setup-admin-dashboard-data.js"></script>
+    <script src="../../setup-faculty-dashboard-data.js"></script>
+    <script src="../../faculty-pages-data.js"></script>
+    <script src="../../setup-complete-faculty-dashboard.js"></script>
+
+    <script>
+        // Faculty Flags Page Dynamic Data Management
+        let flagsData = null;
+        let filteredFlags = [];
+        let isLoading = false;
+        let currentPage = 1;
+        let itemsPerPage = 10;
+
+        // Initialize flags page when DOM loads
+        document.addEventListener('DOMContentLoaded', function () {
+            initializeFacultyFlags();
+            setupEventListeners();
+        });
+
+        async function initializeFacultyFlags() {
+            if (isLoading) return;
+            isLoading = true;
+
+            try {
+                showLoadingState();
+
+                // Wait for faculty data system to be ready
+                await waitForFacultyDataSystem();
+
+                // Load flags data
+                flagsData = await window.getFacultyFlagsData();
+
+                // Update UI with real data
+                updateFlagsUI(flagsData);
+
+                // Setup filters
+                setupFilters(flagsData);
+
+                console.log('Faculty flags page initialized with real data');
+            } catch (error) {
+                console.error('Error initializing faculty flags:', error);
+                showErrorState();
+            } finally {
+                isLoading = false;
+            }
+        }
+
+        function waitForFacultyDataSystem() {
+            return new Promise((resolve) => {
+                const checkSystem = () => {
+                    if (window.facultyPagesData && window.getFacultyFlagsData) {
+                        resolve();
+                    } else {
+                        setTimeout(checkSystem, 100);
+                    }
+                };
+                checkSystem();
+            });
+        }
+
+        function showLoadingState() {
+            const tableBody = document.querySelector('tbody');
+            if (tableBody) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="9" style="text-align: center; padding: 40px;">
+                            <div style="font-size: 1.2rem; color: #666;">Loading flags...</div>
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        function updateFlagsUI(data) {
+            if (!data || !data.flags) {
+                showNoFlagsState();
+                return;
+            }
+
+            filteredFlags = data.flags;
+            renderFlags(filteredFlags);
+            updatePageStats(data);
+        }
+
+        function renderFlags(flags) {
+            const tableBody = document.querySelector('tbody');
+            if (!tableBody) return;
+
+            if (flags.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="9" style="text-align: center; padding: 40px;">
+                            <div style="font-size: 1.2rem; color: #666; margin-bottom: 10px;">No flags found</div>
+                            <div style="color: #999;">Try adjusting your filters.</div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            // Paginate flags
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const paginatedFlags = flags.slice(startIndex, endIndex);
+
+            tableBody.innerHTML = paginatedFlags.map(flag => createFlagRow(flag)).join('');
+            updatePagination(flags.length);
+        }
+
+        function createFlagRow(flag) {
+            const flagDate = new Date(flag.createdAt);
+            const formattedDate = flagDate.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            });
+
+            const similarityScore = Math.round((flag.similarityScore || 0) * 100);
+            const severity = getSeverityLevel(similarityScore);
+            const severityClass = `severity-${severity}`;
+            const similarityClass = `${severity}-similarity`;
+
+            const statusClass = `status-${(flag.status || 'new').replace(/\s+/g, '-').toLowerCase()}`;
+            const statusText = flag.status || 'New';
+
+            const caseId = flag.caseId || `#INT-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 10000)).padStart(4, '0')}`;
+
+            return `
+                <tr data-flag-id="${flag.id}">
+                    <td>${caseId}</td>
+                    <td>${flag.studentName || 'Unknown Student'}</td>
+                    <td>${flag.courseName || 'Unknown Course'}</td>
+                    <td>${flag.assignmentTitle || 'Unknown Assignment'}</td>
+                    <td>${formattedDate}</td>
+                    <td>
+                        ${similarityScore}%
+                        <div class="similarity-bar">
+                            <div class="similarity-fill ${similarityClass}" style="width: ${similarityScore}%"></div>
+                        </div>
+                    </td>
+                    <td><span class="${severityClass}">${severity.charAt(0).toUpperCase() + severity.slice(1)}</span></td>
+                    <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                    <td>
+                        ${flag.status === 'pending' || flag.status === 'new' ?
+                    `<button class="action-btn btn-primary-action" onclick="reviewFlag('${flag.id}')">Review</button>` :
+                    `<button class="action-btn btn-secondary-action" onclick="viewFlag('${flag.id}')">View</button>`
+                }
+                    </td>
+                </tr>
+            `;
+        }
+
+        function getSeverityLevel(similarityScore) {
+            if (similarityScore >= 80) return 'high';
+            if (similarityScore >= 50) return 'medium';
+            return 'low';
+        }
+
+        function setupFilters(data) {
+            if (!data.flags) return;
+
+            // Get unique courses
+            const courses = [...new Set(data.flags.map(f => f.courseName))].filter(Boolean);
+
+            // Update course filter
+            const courseFilter = document.querySelector('.filter-group:nth-child(3) .filter-select');
+            if (courseFilter) {
+                courseFilter.innerHTML = '<option value="">All Courses</option>';
+                courses.forEach(courseName => {
+                    const option = document.createElement('option');
+                    option.value = courseName;
+                    option.textContent = courseName;
+                    courseFilter.appendChild(option);
+                });
+            }
+        }
+
+        function setupEventListeners() {
+            // Filter functionality
+            const filterSelects = document.querySelectorAll('.filter-select');
+            filterSelects.forEach(select => {
+                select.addEventListener('change', applyFilters);
+            });
+
+            // Export button
+            const exportBtn = document.querySelector('.btn-primary');
+            if (exportBtn) {
+                exportBtn.addEventListener('click', exportReport);
+            }
+
+            // Export CSV button
+            const exportCsvBtn = document.querySelector('.btn-success-action');
+            if (exportCsvBtn) {
+                exportCsvBtn.addEventListener('click', exportCSV);
+            }
+        }
+
+        function applyFilters() {
+            if (!flagsData || !flagsData.flags) return;
+
+            const statusFilter = document.querySelector('.filter-group:nth-child(1) .filter-select')?.value || '';
+            const severityFilter = document.querySelector('.filter-group:nth-child(2) .filter-select')?.value || '';
+            const courseFilter = document.querySelector('.filter-group:nth-child(3) .filter-select')?.value || '';
+            const dateFilter = document.querySelector('.filter-group:nth-child(4) .filter-select')?.value || '';
+
+            filteredFlags = flagsData.flags.filter(flag => {
+                // Status filter
+                const matchesStatus = !statusFilter ||
+                    (flag.status || 'new').toLowerCase() === statusFilter.toLowerCase();
+
+                // Severity filter
+                const matchesSeverity = !severityFilter || checkSeverityFilter(flag, severityFilter);
+
+                // Course filter
+                const matchesCourse = !courseFilter || flag.courseName === courseFilter;
+
+                // Date filter
+                const matchesDate = !dateFilter || checkDateFilter(flag, dateFilter);
+
+                return matchesStatus && matchesSeverity && matchesCourse && matchesDate;
+            });
+
+            currentPage = 1; // Reset to first page
+            renderFlags(filteredFlags);
+        }
+
+        function checkSeverityFilter(flag, filter) {
+            const similarityScore = Math.round((flag.similarityScore || 0) * 100);
+
+            switch (filter) {
+                case 'High (80%+)':
+                    return similarityScore >= 80;
+                case 'Medium (50-79%)':
+                    return similarityScore >= 50 && similarityScore < 80;
+                case 'Low (Below 50%)':
+                    return similarityScore < 50;
+                default:
+                    return true;
+            }
+        }
+
+        function checkDateFilter(flag, filter) {
+            const flagDate = new Date(flag.createdAt);
+            const now = new Date();
+            const daysDiff = Math.floor((now - flagDate) / (1000 * 60 * 60 * 24));
+
+            switch (filter) {
+                case 'Last 7 Days':
+                    return daysDiff <= 7;
+                case 'Last 30 Days':
+                    return daysDiff <= 30;
+                case 'Last 90 Days':
+                    return daysDiff <= 90;
+                default:
+                    return true;
+            }
+        }
+
+        function updatePagination(totalItems) {
+            const totalPages = Math.ceil(totalItems / itemsPerPage);
+            const pagination = document.querySelector('.pagination');
+
+            if (!pagination || totalPages <= 1) {
+                if (pagination) pagination.style.display = 'none';
+                return;
+            }
+
+            pagination.style.display = 'flex';
+            pagination.innerHTML = '';
+
+            // Previous button
+            if (currentPage > 1) {
+                const prevBtn = document.createElement('button');
+                prevBtn.className = 'pagination-btn';
+                prevBtn.textContent = '← Previous';
+                prevBtn.onclick = () => changePage(currentPage - 1);
+                pagination.appendChild(prevBtn);
+            }
+
+            // Page numbers
+            const startPage = Math.max(1, currentPage - 2);
+            const endPage = Math.min(totalPages, startPage + 4);
+
+            for (let i = startPage; i <= endPage; i++) {
+                const pageBtn = document.createElement('button');
+                pageBtn.className = `pagination-btn ${i === currentPage ? 'active' : ''}`;
+                pageBtn.textContent = i;
+                pageBtn.onclick = () => changePage(i);
+                pagination.appendChild(pageBtn);
+            }
+
+            // Next button
+            if (currentPage < totalPages) {
+                const nextBtn = document.createElement('button');
+                nextBtn.className = 'pagination-btn';
+                nextBtn.textContent = 'Next →';
+                nextBtn.onclick = () => changePage(currentPage + 1);
+                pagination.appendChild(nextBtn);
+            }
+        }
+
+        function changePage(page) {
+            currentPage = page;
+            renderFlags(filteredFlags);
+        }
+
+        function updatePageStats(data) {
+            // Update page title with flag count
+            const pageTitle = document.querySelector('.page-title');
+            if (pageTitle && data.flagStats) {
+                pageTitle.textContent = `All Flagged Submissions (${data.flagStats.totalFlags || 0})`;
+            }
+        }
+
+        function showNoFlagsState() {
+            const tableBody = document.querySelector('tbody');
+            if (tableBody) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="9" style="text-align: center; padding: 60px 20px;">
+                            <div style="font-size: 3rem; margin-bottom: 20px;">🚩</div>
+                            <div style="font-size: 1.3rem; color: #666; margin-bottom: 10px;">No flags yet</div>
+                            <div style="color: #999;">Flagged submissions will appear here when detected.</div>
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        function showErrorState() {
+            const tableBody = document.querySelector('tbody');
+            if (tableBody) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="9" style="text-align: center; padding: 40px;">
+                            <div style="font-size: 1.2rem; color: #dc3545; margin-bottom: 10px;">Error loading flags</div>
+                            <div style="color: #999; margin-bottom: 20px;">Please refresh the page or try again later.</div>
+                            <button class="btn-outline" onclick="location.reload()">Refresh Page</button>
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        // Flag actions
+        function reviewFlag(flagId) {
+            console.log('Review flag:', flagId);
+            // Navigate to flag review page or show modal
+            window.location.href = `flag-review.html?id=${flagId}`;
+        }
+
+        function viewFlag(flagId) {
+            console.log('View flag:', flagId);
+            // Navigate to flag details page or show modal
+            window.location.href = `flag-details.html?id=${flagId}`;
+        }
+
+        function exportReport() {
+            console.log('Export report clicked');
+            // Generate and download report
+            alert('Report export functionality would be implemented here');
+        }
+
+        function exportCSV() {
+            if (!filteredFlags || filteredFlags.length === 0) {
+                alert('No data to export');
+                return;
+            }
+
+            const csvContent = generateCSV(filteredFlags);
+            downloadCSV(csvContent, 'flagged-submissions.csv');
+        }
+
+        function generateCSV(flags) {
+            const headers = ['Case ID', 'Student', 'Course', 'Assignment', 'Date Flagged', 'Similarity %', 'Severity', 'Status'];
+            const rows = flags.map(flag => [
+                flag.caseId || `#INT-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 10000)).padStart(4, '0')}`,
+                flag.studentName || 'Unknown Student',
+                flag.courseName || 'Unknown Course',
+                flag.assignmentTitle || 'Unknown Assignment',
+                new Date(flag.createdAt).toLocaleDateString(),
+                Math.round((flag.similarityScore || 0) * 100) + '%',
+                getSeverityLevel(Math.round((flag.similarityScore || 0) * 100)),
+                flag.status || 'New'
+            ]);
+
+            return [headers, ...rows].map(row =>
+                row.map(field => `"${field}"`).join(',')
+            ).join('\n');
+        }
+
+        function downloadCSV(content, filename) {
+            const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+
+            if (link.download !== undefined) {
+                const url = URL.createObjectURL(blob);
+                link.setAttribute('href', url);
+                link.setAttribute('download', filename);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
+
+        // Auto-refresh flags data every 2 minutes
+        setInterval(() => {
+            if (!isLoading) {
+                initializeFacultyFlags();
+            }
+        }, 2 * 60 * 1000);
+
+        // Refresh data when page becomes visible again
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && !isLoading) {
+                initializeFacultyFlags();
+            }
+        });
+    </script>
+</body>
+
+</html>

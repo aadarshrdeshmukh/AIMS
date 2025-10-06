@@ -1,0 +1,2152 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Dashboard - AcademicGuard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/styles.css">
+    <style>
+        :root {
+            --primary: #4a90e2;
+            --secondary: #00c6ff;
+            --accent: #50c878;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --success: #28a745;
+            --purple: #6f42c1;
+            --indigo: #6610f2;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
+            margin: 0;
+            padding: 0;
+            color: #333;
+            min-height: 100vh;
+            padding-top: 80px;
+            padding-bottom: 80px;
+        }
+
+        /* Header Styles */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--indigo));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 10px rgba(74, 144, 226, 0.3);
+            cursor: pointer;
+        }
+
+        .user-details {
+            text-align: right;
+            cursor: pointer;
+        }
+
+        .user-name {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--dark);
+        }
+
+        .user-role {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        /* Dropdown Styles */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background-color: #fff;
+            min-width: 200px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            z-index: 1;
+            top: 100%;
+            margin-top: 10px;
+            padding: 10px 0;
+            border: 1px solid #eee;
+        }
+
+        .dropdown-content a {
+            color: #333;
+            padding: 12px 20px;
+            text-decoration: none;
+            display: block;
+            transition: all 0.2s;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #f5f7fa;
+            color: var(--primary);
+        }
+
+        .dropdown-content .divider {
+            height: 1px;
+            background-color: #eee;
+            margin: 5px 0;
+        }
+
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        .show {
+            display: block;
+        }
+
+        /* Role Switcher */
+        .role-switcher {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .role-link {
+            text-decoration: none;
+            color: #666;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 20px;
+            transition: all 0.2s ease;
+        }
+
+        .role-link:hover {
+            background: rgba(74, 144, 226, 0.1);
+            color: var(--primary);
+        }
+
+        .role-link.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 30px;
+        }
+
+        /* Content Area */
+        .content {
+            flex: 1;
+            padding: 30px 0;
+            overflow-y: auto;
+        }
+
+        /* Welcome Banner */
+        .welcome-banner {
+            background: linear-gradient(120deg, var(--primary) 0%, var(--indigo) 100%);
+            border-radius: 20px;
+            padding: 30px;
+            color: white;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(74, 144, 226, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-banner::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            transform: rotate(30deg);
+        }
+
+        .welcome-content {
+            position: relative;
+            z-index: 2;
+            max-width: 700px;
+        }
+
+        .welcome-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+
+        .welcome-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 25px;
+            max-width: 600px;
+        }
+
+        .banner-stats {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            padding: 15px 20px;
+            min-width: 150px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 18px;
+            padding: 25px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 0, 0, 0.03);
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+
+        .stat-info {
+            flex: 1;
+        }
+
+        .stat-title {
+            color: #777;
+            font-size: 1rem;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--dark);
+        }
+
+        .stat-trend {
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 5px;
+        }
+
+        .trend-up {
+            color: var(--success);
+        }
+
+        .trend-down {
+            color: var(--danger);
+        }
+
+        /* Courses and Assignments */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .section-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .section-actions button,
+        .section-actions select {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-weight: 600;
+            color: #555;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .section-actions button:hover,
+        .section-actions select:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .course-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 0, 0, 0.03);
+            cursor: pointer;
+        }
+
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.08);
+        }
+
+        .course-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .course-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .course-code {
+            background: linear-gradient(135deg, var(--primary), var(--indigo));
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .course-stats {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-box {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .stat-box:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+
+        .stat-box-value {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .stat-box-label {
+            font-size: 0.9rem;
+            color: #777;
+            font-weight: 500;
+        }
+
+        .assignments-list {
+            margin-top: 25px;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+
+        .assignments-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .assignments-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .assignment-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .assignment-item:last-child {
+            border-bottom: none;
+        }
+
+        .assignment-info {
+            flex: 1;
+        }
+
+        .assignment-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+
+        .assignment-meta {
+            font-size: 0.85rem;
+            color: #888;
+        }
+
+        .assignment-status {
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-submitted {
+            background: rgba(40, 167, 69, 0.15);
+            color: #155724;
+        }
+
+        .status-flagged {
+            background: rgba(220, 53, 69, 0.15);
+            color: #721c24;
+        }
+
+        .status-pending {
+            background: rgba(255, 193, 7, 0.15);
+            color: #856404;
+        }
+
+        /* Flags Section */
+        .flags-section {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+            border: 1px solid rgba(0, 0, 0, 0.03);
+        }
+
+        .flags-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .flags-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .table-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .search-box {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+            min-width: 200px;
+        }
+
+        .filter-dropdown {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+            background: white;
+        }
+
+        .flags-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .flags-table th,
+        .flags-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .flags-table th {
+            font-weight: 600;
+            color: #666;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+        }
+
+        .flags-table th:hover {
+            background-color: #f5f7fa;
+        }
+
+        .flags-table th.sortable::after {
+            content: "↕";
+            position: absolute;
+            right: 8px;
+            color: #999;
+        }
+
+        .flags-table th.sort-asc::after {
+            content: "↑";
+            color: #4a90e2;
+        }
+
+        .flags-table th.sort-desc::after {
+            content: "↓";
+            color: #4a90e2;
+        }
+
+        .flags-table th:first-child {
+            border-top-left-radius: 10px;
+        }
+
+        .flags-table th:last-child {
+            border-top-right-radius: 10px;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-review {
+            background: linear-gradient(135deg, var(--primary), var(--indigo));
+            color: white;
+        }
+
+        .btn-view {
+            background: #6c757d;
+            color: white;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Recent Activity */
+        .activity-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0, 0, 0, 0.03);
+        }
+
+        .activity-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 20px;
+            padding: 20px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+
+        .activity-desc {
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+        }
+
+        .activity-time {
+            font-size: 0.85rem;
+            color: #999;
+        }
+
+        /* Color variations for stats */
+        .icon-blue {
+            background: linear-gradient(135deg, rgba(74, 144, 226, 0.2), rgba(102, 16, 242, 0.2));
+            color: var(--primary);
+        }
+
+        .icon-green {
+            background: linear-gradient(135deg, rgba(80, 200, 120, 0.2), rgba(74, 144, 226, 0.2));
+            color: var(--accent);
+        }
+
+        .icon-orange {
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.2), rgba(255, 102, 0, 0.2));
+            color: var(--warning);
+        }
+
+        .icon-red {
+            background: linear-gradient(135deg, rgba(220, 53, 69, 0.2), rgba(200, 0, 0, 0.2));
+            color: var(--danger);
+        }
+
+        .icon-purple {
+            background: linear-gradient(135deg, rgba(111, 66, 193, 0.2), rgba(74, 144, 226, 0.2));
+            color: var(--purple);
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            padding: 10px 20px;
+            z-index: 100;
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-item-bottom {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            text-decoration: none;
+            color: #666;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 8px 12px;
+            border-radius: 20px;
+            min-width: 50px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item-bottom.active {
+            color: #4a90e2;
+            background: rgba(74, 144, 226, 0.1);
+        }
+
+        .nav-item-bottom i {
+            font-size: 1rem;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close-modal:hover {
+            color: #333;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1001;
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: #28a745;
+        }
+
+        .notification.error {
+            background: #dc3545;
+        }
+
+        .notification.warning {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .content {
+                padding: 20px 15px;
+            }
+
+            .welcome-banner {
+                padding: 20px;
+            }
+
+            .welcome-title {
+                font-size: 1.8rem;
+            }
+
+            .banner-stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .stat-item {
+                width: 100%;
+            }
+
+            .courses-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .bottom-nav {
+                gap: 5px;
+                padding: 8px 15px;
+            }
+
+            .nav-item-bottom {
+                padding: 6px 8px;
+                min-width: 40px;
+                font-size: 0.6rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-title">
+            <img src="../../assets/logo.svg" alt="AIMS Logo" style="height: 40px;">
+        </div>
+        <div class="dropdown">
+            <div class="user-info">
+                <div class="user-details">
+                    <div class="user-name" id="userName">Loading...</div>
+                    <div class="user-role" id="userRole">Faculty</div>
+                </div>
+                <div class="user-avatar" id="userAvatar">...</div>
+            </div>
+            <div class="dropdown-content">
+                <a href="#">Profile Settings</a>
+                <a href="#">Account Settings</a>
+                <div class="divider"></div>
+                <a href="#">Help Center</a>
+                <a href="#">Documentation</a>
+                <div class="divider"></div>
+                <a href="#">Sign Out</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Content -->
+        <div class="content">
+            <!-- Welcome Banner -->
+            <div class="welcome-banner">
+                <div class="welcome-content">
+                    <h1 class="welcome-title" id="welcomeTitle">Loading...</h1>
+                    <p class="welcome-subtitle" id="welcomeSubtitle">Fetching your latest data...</p>
+                    <div class="banner-stats">
+                        <div class="stat-item">
+                            <div class="stat-label">Active Courses</div>
+                            <div class="stat-value" id="activeCourses">...</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Pending Reviews</div>
+                            <div class="stat-value" id="pendingReviews">...</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Flagged Submissions</div>
+                            <div class="stat-value" id="flaggedSubmissions">...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="section-header">
+                <div class="section-title">Performance Overview</div>
+                <div class="section-actions">
+                    <button onclick="viewReports()">View Reports</button>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card" onclick="viewCourses()">
+                    <div class="stat-icon icon-blue">
+                        📚
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-title">Courses</div>
+                        <div class="stat-value" id="totalCourses">...</div>
+                        <div class="stat-trend">
+                            <span>Current semester</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card" onclick="viewAssignments()">
+                    <div class="stat-icon icon-green">
+                        📄
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-title">Assignments</div>
+                        <div class="stat-value" id="totalAssignments">...</div>
+                        <div class="stat-trend">
+                            <span>Active this semester</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card" onclick="viewPendingReviews()">
+                    <div class="stat-icon icon-orange">
+                        ⏳
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-title">Pending Reviews</div>
+                        <div class="stat-value" id="pendingReviewsCount">...</div>
+                        <div class="stat-trend trend-down" id="pendingTrend">
+                            <span>Loading...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card" onclick="viewFlaggedSubmissions()">
+                    <div class="stat-icon icon-red">
+                        🚩
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-title">Flagged Submissions</div>
+                        <div class="stat-value" id="totalFlags">...</div>
+                        <div class="stat-trend trend-up" id="flagsTrend">
+                            <span>Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Courses Grid -->
+            <div class="section-header">
+                <div class="section-title">Your Courses</div>
+                <div class="section-actions">
+                    <button onclick="createAssignment()">Create Assignment</button>
+                </div>
+            </div>
+
+            <div class="courses-grid" id="coursesGrid">
+                <!-- Courses will be dynamically loaded here -->
+                <div class="course-card" style="text-align: center; padding: 40px;">
+                    <div style="font-size: 3rem; margin-bottom: 15px;">📚</div>
+                    <div style="font-size: 1.2rem; color: #666;">Loading your courses...</div>
+                </div>
+            </div>
+
+            <!-- Flags Section -->
+            <div class="flags-section">
+                <div class="flags-header">
+                    <div class="flags-title">Flagged Submissions Requiring Review</div>
+                    <button onclick="viewAllFlags()">View All Flags</button>
+                </div>
+                <div class="table-controls">
+                    <input type="text" id="flagSearch" class="search-box" placeholder="Search flags..."
+                        onkeyup="filterTable()">
+                    <select id="courseFilter" class="filter-dropdown" onchange="filterTable()">
+                        <option value="">All Courses</option>
+                        <option value="psychology">Psychology 101</option>
+                        <option value="cs">Computer Science 202</option>
+                        <option value="english">English 201</option>
+                        <option value="biology">Biology 101</option>
+                    </select>
+                </div>
+                <div class="table-container">
+                    <table class="flags-table" id="flagsTable">
+                        <thead>
+                            <tr>
+                                <th class="sortable" onclick="sortTable(0)">Case ID</th>
+                                <th class="sortable" onclick="sortTable(1)">Student</th>
+                                <th class="sortable" onclick="sortTable(2)">Assignment</th>
+                                <th class="sortable" onclick="sortTable(3)">Course</th>
+                                <th class="sortable" onclick="sortTable(4)">Similarity</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>#INT-2025-0483</td>
+                                <td>Alex Thompson</td>
+                                <td>Research Paper</td>
+                                <td>Psychology 101</td>
+                                <td>87%</td>
+                                <td>
+                                    <button class="action-btn btn-review"
+                                        onclick="reviewCase('INT-2025-0483')">Review</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>#INT-2025-0479</td>
+                                <td>Jamie Smith</td>
+                                <td>Programming Project</td>
+                                <td>CS 202</td>
+                                <td>76%</td>
+                                <td>
+                                    <button class="action-btn btn-review"
+                                        onclick="reviewCase('INT-2025-0479')">Review</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>#INT-2025-0475</td>
+                                <td>Morgan Lee</td>
+                                <td>Essay #2</td>
+                                <td>English 201</td>
+                                <td>92%</td>
+                                <td>
+                                    <button class="action-btn btn-review"
+                                        onclick="reviewCase('INT-2025-0475')">Review</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>#INT-2025-0471</td>
+                                <td>Casey Johnson</td>
+                                <td>Lab Report</td>
+                                <td>Biology 101</td>
+                                <td>68%</td>
+                                <td>
+                                    <button class="action-btn btn-review"
+                                        onclick="reviewCase('INT-2025-0471')">Review</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="section-header">
+                <div class="section-title">Recent Activity</div>
+                <div class="section-actions">
+                    <button onclick="viewAllActivity()">View All</button>
+                </div>
+            </div>
+
+            <div class="activity-card">
+                <ul class="activity-list">
+                    <li class="activity-item">
+                        <div class="activity-icon" style="background: rgba(74, 144, 226, 0.15); color: #4a90e2;">
+                            📄
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">New submission flagged for review</div>
+                            <div class="activity-desc">Alex Thompson - Psychology 101 Research Paper</div>
+                            <div class="activity-time">2 hours ago</div>
+                        </div>
+                    </li>
+                    <li class="activity-item">
+                        <div class="activity-icon" style="background: rgba(40, 167, 69, 0.15); color: #28a745;">
+                            ✅
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">Case resolved</div>
+                            <div class="activity-desc">Jamie Smith - CS 202 Programming Project</div>
+                            <div class="activity-time">1 day ago</div>
+                        </div>
+                    </li>
+                    <li class="activity-item">
+                        <div class="activity-icon" style="background: rgba(255, 193, 7, 0.15); color: #ffc107;">
+                            📝
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">Student appeal received</div>
+                            <div class="activity-desc">Morgan Lee - English 201 Essay #2</div>
+                            <div class="activity-time">2 days ago</div>
+                        </div>
+                    </li>
+                    <li class="activity-item">
+                        <div class="activity-icon" style="background: rgba(111, 66, 193, 0.15); color: #6f42c1;">
+                            📊
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">Monthly integrity report generated</div>
+                            <div class="activity-desc">September 2025 Report</div>
+                            <div class="activity-time">3 days ago</div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-item-bottom active" data-page="dashboard">
+            <span>Dashboard</span>
+        </a>
+        <a href="courses.html" class="nav-item-bottom" data-page="courses">
+            <span>Courses</span>
+        </a>
+        <a href="assignments.html" class="nav-item-bottom" data-page="assignments">
+            <span>Assignments</span>
+        </a>
+        <a href="flags.html" class="nav-item-bottom" data-page="flags">
+            <span>Flags</span>
+        </a>
+        <a href="messages.html" class="nav-item-bottom" data-page="messages">
+            <span>Messages</span>
+        </a>
+    </nav>
+
+    <!-- Modals -->
+    <div id="createAssignmentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Create New Assignment</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="assignmentName">Assignment Name</label>
+                    <input type="text" id="assignmentName" class="form-control"
+                        placeholder="e.g., Programming Project 1">
+                </div>
+                <div class="form-group">
+                    <label for="courseSelect">Course</label>
+                    <select id="courseSelect" class="form-control">
+                        <option value="cs101">Introduction to Programming (CS 101)</option>
+                        <option value="cs202">Data Structures (CS 202)</option>
+                        <option value="cs301">Algorithms (CS 301)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="dueDate">Due Date</label>
+                    <input type="date" id="dueDate" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="assignmentDesc">Description</label>
+                    <textarea id="assignmentDesc" class="form-control" rows="4"
+                        placeholder="Assignment description and requirements..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary close-modal-btn">Cancel</button>
+                <button class="action-btn" onclick="createAssignment()">Create Assignment</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="reviewCaseModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Review Flagged Submission</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Case ID</label>
+                    <input type="text" class="form-control" id="caseId" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Student</label>
+                    <input type="text" class="form-control" id="studentName" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Course</label>
+                    <input type="text" class="form-control" id="courseName" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Assignment</label>
+                    <input type="text" class="form-control" id="assignmentName" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Similarity Score</label>
+                    <input type="text" class="form-control" id="similarityScore" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Review Status</label>
+                    <select id="reviewStatus" class="form-control">
+                        <option value="pending">Pending Review</option>
+                        <option value="confirmed">Violation Confirmed</option>
+                        <option value="dismissed">Violation Dismissed</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Comments</label>
+                    <textarea id="reviewComments" class="form-control" rows="4"
+                        placeholder="Add review comments..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary close-modal-btn">Cancel</button>
+                <button class="action-btn" onclick="submitReview()">Submit Review</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications -->
+    <div id="notification" class="notification"></div>
+
+    <script>
+        // Dropdown functionality
+        document.addEventListener('DOMContentLoaded', function () {
+            const dropdown = document.querySelector('.dropdown');
+            const userAvatar = document.querySelector('.user-avatar');
+            const userDetails = document.querySelector('.user-details');
+            const dropdownContent = document.querySelector('.dropdown-content');
+
+            function toggleDropdown() {
+                dropdownContent.classList.toggle('show');
+            }
+
+            userAvatar.addEventListener('click', toggleDropdown);
+            userDetails.addEventListener('click', toggleDropdown);
+
+            // Close dropdown when clicking outside
+            window.addEventListener('click', function (event) {
+                if (!dropdown.contains(event.target)) {
+                    dropdownContent.classList.remove('show');
+                }
+            });
+        });
+
+        // Button functionality
+        function viewReports() {
+            alert('Viewing performance reports...');
+        }
+
+        function viewCourses() {
+            alert('Viewing all courses...');
+        }
+
+        function viewAssignments() {
+            alert('Viewing all assignments...');
+        }
+
+        function viewPendingReviews() {
+            alert('Viewing pending reviews...');
+        }
+
+        function viewFlaggedSubmissions() {
+            alert('Viewing flagged submissions...');
+        }
+
+        function createAssignment() {
+            alert('Creating new assignment...');
+        }
+
+        function viewCourse(courseCode) {
+            alert('Viewing course: ' + courseCode);
+        }
+
+        function viewStudents(courseCode) {
+            event.stopPropagation();
+            alert('Viewing students in course: ' + courseCode);
+        }
+
+        function viewAssignments(courseCode) {
+            event.stopPropagation();
+            alert('Viewing assignments for course: ' + courseCode);
+        }
+
+        function viewFlags(courseCode) {
+            event.stopPropagation();
+            alert('Viewing flags for course: ' + courseCode);
+        }
+
+        function viewAllFlags() {
+            alert('Viewing all flagged submissions...');
+        }
+
+        function reviewCase(caseId) {
+            alert('Reviewing case: ' + caseId);
+        }
+
+        function viewAllActivity() {
+            alert('Viewing all activity...');
+        }
+
+        // Modal functionality
+        document.addEventListener('DOMContentLoaded', function () {
+            // Modal elements
+            const modals = document.querySelectorAll('.modal');
+            const closeModalButtons = document.querySelectorAll('.close-modal, .close-modal-btn');
+
+            // Open modal function
+            window.openModal = function (modalId) {
+                document.getElementById(modalId).style.display = 'flex';
+            }
+
+            // Close modal function
+            window.closeModal = function (modalId) {
+                document.getElementById(modalId).style.display = 'none';
+            }
+
+            // Close modals when clicking outside
+            window.addEventListener('click', function (event) {
+                modals.forEach(modal => {
+                    if (event.target === modal) {
+                        modal.style.display = 'none';
+                    }
+                });
+            });
+
+            // Close button event listeners
+            closeModalButtons.forEach(button => {
+                button.addEventListener('click', function () {
+                    const modal = this.closest('.modal');
+                    if (modal) {
+                        modal.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // Button functionality updates
+        function createAssignment() {
+            openModal('createAssignmentModal');
+        }
+
+        function reviewCase(caseId) {
+            // In a real app, you would fetch case details
+            document.getElementById('caseId').value = caseId;
+            document.getElementById('studentName').value = 'Alex Thompson';
+            document.getElementById('courseName').value = 'Psychology 101';
+            document.getElementById('assignmentName').value = 'Research Paper';
+            document.getElementById('similarityScore').value = '87%';
+            openModal('reviewCaseModal');
+        }
+
+        // Modal actions
+        function createAssignment() {
+            const name = document.getElementById('assignmentName').value;
+            const course = document.getElementById('courseSelect').value;
+            const dueDate = document.getElementById('dueDate').value;
+
+            if (!name || !dueDate) {
+                showNotification('Please fill in all required fields.', 'error');
+                return;
+            }
+
+            // In a real app, you would create the assignment
+            showNotification(`Assignment "${name}" created successfully.`, 'success');
+            closeModal('createAssignmentModal');
+            document.getElementById('createAssignmentModal').querySelector('form')?.reset();
+        }
+
+        function submitReview() {
+            const caseId = document.getElementById('caseId').value;
+            const status = document.getElementById('reviewStatus').value;
+            const comments = document.getElementById('reviewComments').value;
+
+            if (!status) {
+                showNotification('Please select a review status.', 'error');
+                return;
+            }
+
+            // In a real app, you would submit the review
+            showNotification(`Review for case ${caseId} submitted successfully.`, 'success');
+            closeModal('reviewCaseModal');
+        }
+
+        // Notification system
+        function showNotification(message, type) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = 'notification ' + type;
+            notification.classList.add('show');
+
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Enhanced table functionality
+        let currentSortColumn = -1;
+        let sortDirection = 'asc';
+
+        function sortTable(columnIndex) {
+            const table = document.getElementById('flagsTable');
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            const headers = table.querySelectorAll('th.sortable');
+
+            // Reset sort indicators
+            headers.forEach(header => {
+                header.classList.remove('sort-asc', 'sort-desc');
+            });
+
+            // Determine sort direction
+            if (currentSortColumn === columnIndex) {
+                sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                sortDirection = 'asc';
+                currentSortColumn = columnIndex;
+            }
+
+            // Update sort indicator
+            headers[columnIndex].classList.add(sortDirection === 'asc' ? 'sort-asc' : 'sort-desc');
+
+            // Sort rows
+            rows.sort((a, b) => {
+                const aText = a.cells[columnIndex].textContent.trim();
+                const bText = b.cells[columnIndex].textContent.trim();
+
+                // Handle numeric values (similarity percentages)
+                if (columnIndex === 4) {
+                    const aPercent = parseFloat(aText);
+                    const bPercent = parseFloat(bText);
+                    return sortDirection === 'asc' ? aPercent - bPercent : bPercent - aPercent;
+                }
+
+                // Handle text values
+                return sortDirection === 'asc' ?
+                    aText.localeCompare(bText) :
+                    bText.localeCompare(aText);
+            });
+
+            // Re-append sorted rows
+            rows.forEach(row => tbody.appendChild(row));
+        }
+
+        function filterTable() {
+            const searchInput = document.getElementById('flagSearch');
+            const courseFilter = document.getElementById('courseFilter');
+            const table = document.getElementById('flagsTable');
+            const tbody = table.querySelector('tbody');
+            const rows = tbody.querySelectorAll('tr');
+
+            const searchTerm = searchInput.value.toLowerCase();
+            const courseValue = courseFilter.value.toLowerCase();
+
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                const courseCell = cells[3]; // Course column
+                let matchesSearch = false;
+                let matchesCourse = true;
+
+                // Check search term
+                cells.forEach(cell => {
+                    if (cell.textContent.toLowerCase().includes(searchTerm)) {
+                        matchesSearch = true;
+                    }
+                });
+
+                // Check course filter
+                if (courseValue) {
+                    const courseText = courseCell.textContent.toLowerCase();
+                    if (!courseText.includes(courseValue)) {
+                        matchesCourse = false;
+                    }
+                }
+
+                // Show/hide row based on filters
+                if (matchesSearch && matchesCourse) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+    </script>
+
+    <!-- Firebase SDK Scripts - Must load BEFORE firebase-config.js -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+    <!-- Firebase and Database Scripts -->
+    <script src="../../firebase-config.js"></script>
+    <script src="../../auth-utils.js"></script>
+    <script src="../../dashboard-auth.js"></script>
+    <script src="../../firestore-database.js"></script>
+    <script src="../../firestore-queries.js"></script>
+    <script src="../../faculty-pages-data.js"></script>
+    
+    <!-- Quick Fix for Index Requirements -->
+    <script src="../../quick-fix-no-indexes.js"></script>
+
+    <!-- Dashboard Dynamic Data Management -->
+    <script>
+        // Faculty Dashboard Dynamic Data Management
+        let dashboardData = null;
+        let isLoading = false;
+
+        // Initialize dashboard - use both DOMContentLoaded and immediate check
+        function startInitialization() {
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initializeFacultyDashboard);
+            } else {
+                // DOM is already loaded
+                initializeFacultyDashboard();
+            }
+        }
+
+        // Start initialization immediately
+        startInitialization();
+
+        async function initializeFacultyDashboard() {
+            console.log('🚀 Starting dashboard initialization...');
+            if (isLoading) {
+                console.log('⏳ Already loading, skipping...');
+                return;
+            }
+            isLoading = true;
+
+            try {
+                showLoadingState();
+                console.log('✅ Loading state shown');
+
+                // Wait for Firebase to be ready
+                console.log('⏳ Waiting for Firebase...');
+                await waitForFirebase();
+                console.log('✅ Firebase ready');
+
+                // Wait for all systems to be ready
+                console.log('⏳ Waiting for all systems...');
+                await waitForAllSystems();
+                console.log('✅ All systems ready');
+
+                // Wait for auth state
+                console.log('⏳ Waiting for auth state...');
+                await waitForAuth();
+                console.log('✅ Auth ready');
+
+                // Load dashboard data
+                console.log('⏳ Fetching dashboard data...');
+                dashboardData = await window.getFacultyDashboardData();
+                console.log('✅ Dashboard data received:', dashboardData);
+
+                // Update UI with real data
+                console.log('⏳ Updating UI...');
+                updateDashboardUI(dashboardData);
+                console.log('✅ UI update complete');
+
+                console.log('🎉 Faculty dashboard initialized with real data');
+            } catch (error) {
+                console.error('❌ Error initializing faculty dashboard:', error);
+                console.error('Error details:', error.message);
+                console.error('Error stack:', error.stack);
+                showErrorState();
+            } finally {
+                isLoading = false;
+                console.log('🏁 Initialization complete, isLoading set to false');
+            }
+        }
+
+        function waitForFirebase() {
+            return new Promise((resolve) => {
+                const checkFirebase = () => {
+                    if (typeof firebase !== 'undefined' && firebase.auth && firebase.firestore) {
+                        resolve();
+                    } else {
+                        console.log('Waiting for Firebase...');
+                        setTimeout(checkFirebase, 100);
+                    }
+                };
+                checkFirebase();
+            });
+        }
+
+        function waitForAuth() {
+            return new Promise((resolve) => {
+                // Check if already authenticated
+                if (firebase.auth().currentUser) {
+                    console.log('User already authenticated:', firebase.auth().currentUser.email);
+                    resolve();
+                    return;
+                }
+
+                // Wait for auth state change
+                console.log('Waiting for auth state change...');
+                const unsubscribe = firebase.auth().onAuthStateChanged((user) => {
+                    if (user) {
+                        console.log('User authenticated:', user.email);
+                        unsubscribe();
+                        resolve();
+                    } else {
+                        console.log('No user authenticated, continuing anyway...');
+                        unsubscribe();
+                        resolve();
+                    }
+                });
+
+                // Timeout after 5 seconds
+                setTimeout(() => {
+                    console.log('Auth timeout, continuing anyway...');
+                    unsubscribe();
+                    resolve();
+                }, 5000);
+            });
+        }
+
+        async function waitForAllSystems() {
+            return new Promise((resolve) => {
+                const checkSystems = () => {
+                    console.log('Checking systems:', {
+                        facultyPagesData: !!window.facultyPagesData,
+                        getFacultyDashboardData: !!window.getFacultyDashboardData
+                    });
+
+                    if (window.facultyPagesData &&
+                        window.getFacultyDashboardData) {
+                        resolve();
+                    } else {
+                        setTimeout(checkSystems, 100);
+                    }
+                };
+                checkSystems();
+            });
+        }
+
+        async function ensureDatabaseSetup() {
+            try {
+                // Check if user is authenticated
+                const user = firebase.auth().currentUser;
+                if (!user) {
+                    console.log('User not authenticated, skipping database setup');
+                    return;
+                }
+
+                // Database setup is handled by the facultyPagesData system
+                console.log('Database setup handled by facultyPagesData system');
+            } catch (error) {
+                console.error('Error ensuring database setup:', error);
+            }
+        }
+
+        function waitForFacultyDataSystem() {
+            return new Promise((resolve) => {
+                const checkSystem = () => {
+                    if (window.facultyPagesData && window.getFacultyDashboardData) {
+                        resolve();
+                    } else {
+                        setTimeout(checkSystem, 100);
+                    }
+                };
+                checkSystem();
+            });
+        }
+
+        function showLoadingState() {
+            // Update welcome message
+            const welcomeTitle = document.getElementById('welcomeTitle');
+            const welcomeSubtitle = document.getElementById('welcomeSubtitle');
+
+            if (welcomeTitle) welcomeTitle.textContent = 'Loading Dashboard...';
+            if (welcomeSubtitle) welcomeSubtitle.textContent = 'Please wait while we fetch your latest data.';
+
+            // Show loading for stats
+            const statElements = ['activeCourses', 'pendingReviews', 'flaggedSubmissions',
+                'totalCourses', 'totalAssignments', 'pendingReviewsCount', 'totalFlags'];
+
+            statElements.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) element.textContent = '...';
+            });
+        }
+
+        function updateDashboardUI(data) {
+            try {
+                console.log('Starting UI update with data:', data);
+
+                // Update welcome banner and user info
+                console.log('Updating welcome banner...');
+                updateWelcomeBanner(data);
+
+                // Update stats cards
+                console.log('Updating stats cards...');
+                updateStatsCards(data);
+
+                // Update courses section
+                console.log('Updating courses section...');
+                updateCoursesSection(data);
+
+                // Update flags table
+                console.log('Updating flags table...');
+                updateFlagsTable(data);
+
+                // Update recent activity if available
+                if (data.recentActivity) {
+                    console.log('Updating recent activity...');
+                    updateRecentActivity(data.recentActivity);
+                }
+
+                console.log('✅ Dashboard UI updated successfully with real data');
+
+            } catch (error) {
+                console.error('❌ Error updating dashboard UI:', error);
+                console.error('Error stack:', error.stack);
+            }
+        }
+
+        function updateWelcomeBanner(data) {
+            console.log('updateWelcomeBanner called with:', data);
+            const welcomeTitle = document.getElementById('welcomeTitle');
+            const welcomeSubtitle = document.getElementById('welcomeSubtitle');
+
+            console.log('Found elements:', { welcomeTitle, welcomeSubtitle });
+
+            // Update user info in header
+            if (data.user) {
+                console.log('Updating user info:', data.user);
+                const userName = document.getElementById('userName');
+                const userRole = document.getElementById('userRole');
+                const userAvatar = document.getElementById('userAvatar');
+
+                console.log('User elements:', { userName, userRole, userAvatar });
+
+                if (userName && data.user.displayName) {
+                    userName.textContent = data.user.displayName;
+                    console.log('Set userName to:', data.user.displayName);
+                }
+                if (userRole && data.user.department) {
+                    userRole.textContent = data.user.department;
+                    console.log('Set userRole to:', data.user.department);
+                }
+                if (userAvatar && data.user.displayName) {
+                    const initials = data.user.displayName.split(' ').map(n => n[0]).join('').toUpperCase();
+                    userAvatar.textContent = initials;
+                    console.log('Set userAvatar to:', initials);
+                }
+
+                // Update welcome message
+                if (welcomeTitle) {
+                    const timeOfDay = getTimeOfDay();
+                    const firstName = data.user.displayName ? data.user.displayName.split(' ')[0] : 'there';
+                    welcomeTitle.textContent = `Good ${timeOfDay}, ${firstName}! 👋`;
+                    console.log('Set welcomeTitle to:', welcomeTitle.textContent);
+                }
+            }
+
+            if (data.stats && welcomeSubtitle) {
+                const pendingCount = data.stats.pendingFlags || 0;
+                const totalFlags = data.stats.totalFlags || 0;
+
+                if (pendingCount > 0 || totalFlags > 0) {
+                    welcomeSubtitle.textContent = `You have ${pendingCount} pending reviews and ${totalFlags} flagged submissions to check. Keep up the great work maintaining academic integrity!`;
+                } else {
+                    welcomeSubtitle.textContent = `All caught up! No pending reviews at the moment. Great job maintaining academic integrity!`;
+                }
+                console.log('Set welcomeSubtitle');
+            }
+
+            // Update banner stats
+            if (data.stats) {
+                console.log('Updating banner stats:', data.stats);
+                const activeCourses = document.getElementById('activeCourses');
+                const pendingReviews = document.getElementById('pendingReviews');
+                const flaggedSubmissions = document.getElementById('flaggedSubmissions');
+
+                console.log('Banner stat elements:', { activeCourses, pendingReviews, flaggedSubmissions });
+
+                if (activeCourses) {
+                    activeCourses.textContent = data.stats.totalCourses || 0;
+                    console.log('Set activeCourses to:', activeCourses.textContent);
+                }
+                if (pendingReviews) {
+                    pendingReviews.textContent = data.stats.pendingFlags || 0;
+                    console.log('Set pendingReviews to:', pendingReviews.textContent);
+                }
+                if (flaggedSubmissions) {
+                    flaggedSubmissions.textContent = data.stats.totalFlags || 0;
+                    console.log('Set flaggedSubmissions to:', flaggedSubmissions.textContent);
+                }
+            }
+        }
+
+        function updateStatsCards(data) {
+            if (!data.stats) return;
+
+            const stats = data.stats;
+
+            // Update individual stat cards
+            const totalCourses = document.getElementById('totalCourses');
+            const totalAssignments = document.getElementById('totalAssignments');
+            const pendingReviewsCount = document.getElementById('pendingReviewsCount');
+            const totalFlags = document.getElementById('totalFlags');
+
+            if (totalCourses) totalCourses.textContent = stats.totalCourses || 0;
+            if (totalAssignments) totalAssignments.textContent = stats.totalAssignments || 0;
+            if (pendingReviewsCount) pendingReviewsCount.textContent = stats.pendingFlags || 0;
+            if (totalFlags) totalFlags.textContent = stats.totalFlags || 0;
+
+            // Update trend indicators
+            const pendingTrend = document.getElementById('pendingTrend');
+            const flagsTrend = document.getElementById('flagsTrend');
+
+            if (pendingTrend) {
+                const change = Math.floor(Math.random() * 5) - 2; // Mock trend
+                pendingTrend.textContent = change >= 0 ? `↑ ${change} from last week` : `↓ ${Math.abs(change)} from last week`;
+                pendingTrend.className = change >= 0 ? 'trend-up' : 'trend-down';
+            }
+
+            if (flagsTrend) {
+                const change = Math.floor(Math.random() * 5) - 1; // Mock trend
+                flagsTrend.textContent = change >= 0 ? `↑ ${change} from last week` : `↓ ${Math.abs(change)} from last week`;
+                flagsTrend.className = change >= 0 ? 'trend-up' : 'trend-down';
+            }
+        }
+
+        function updateCoursesSection(data) {
+            if (!data.courses || data.courses.length === 0) {
+                const coursesGrid = document.getElementById('coursesGrid');
+                if (coursesGrid) {
+                    coursesGrid.innerHTML = `
+                    <div class="course-card" style="text-align: center; padding: 40px;">
+                        <div style="font-size: 3rem; margin-bottom: 15px;">📚</div>
+                        <div style="font-size: 1.2rem; color: #666;">No courses found</div>
+                        <button onclick="createCourse()" style="margin-top: 20px; padding: 10px 20px; background: var(--primary); color: white; border: none; border-radius: 10px; cursor: pointer;">Create Your First Course</button>
+                    </div>
+                `;
+                }
+                return;
+            }
+
+            const coursesGrid = document.getElementById('coursesGrid');
+            if (!coursesGrid) return;
+
+            // Clear and populate with real courses
+            coursesGrid.innerHTML = '';
+
+            data.courses.forEach(course => {
+                const courseCard = createCourseCard(course);
+                coursesGrid.appendChild(courseCard);
+            });
+        }
+
+        function createCourseCard(course) {
+            const card = document.createElement('div');
+            card.className = 'course-card';
+            card.onclick = () => viewCourse(course.code);
+
+            const recentAssignments = course.recentAssignments || [];
+            const assignmentsHTML = recentAssignments.slice(0, 2).map(assignment => `
+            <div class="assignment-item">
+                <div class="assignment-info">
+                    <div class="assignment-name">${assignment.title || 'Untitled Assignment'}</div>
+                    <div class="assignment-meta">Due: ${formatDate(assignment.dueDate)}</div>
+                </div>
+                <div class="assignment-status ${assignment.submittedCount === assignment.totalStudents ? 'status-submitted' : 'status-pending'}">
+                    ${assignment.submittedCount || 0}/${assignment.totalStudents || 0}
+                </div>
+            </div>
+        `).join('');
+
+            card.innerHTML = `
+            <div class="course-header">
+                <div class="course-title">${course.name || 'Untitled Course'}</div>
+                <div class="course-code">${course.code || 'N/A'}</div>
+            </div>
+            <div class="course-stats">
+                <div class="stat-box" onclick="event.stopPropagation(); viewStudents('${course.code}')">
+                    <div class="stat-box-value">${course.studentsCount || 0}</div>
+                    <div class="stat-box-label">Students</div>
+                </div>
+                <div class="stat-box" onclick="event.stopPropagation(); viewAssignments('${course.code}')">
+                    <div class="stat-box-value">${course.assignmentsCount || 0}</div>
+                    <div class="stat-box-label">Assignments</div>
+                </div>
+                <div class="stat-box" onclick="event.stopPropagation(); viewFlags('${course.code}')">
+                    <div class="stat-box-value">${course.flagsCount || 0}</div>
+                    <div class="stat-box-label">Flagged</div>
+                </div>
+            </div>
+            ${recentAssignments.length > 0 ? `
+                <div class="assignments-list">
+                    <div class="assignments-header">
+                        <div class="assignments-title">Recent Assignments</div>
+                    </div>
+                    ${assignmentsHTML}
+                </div>
+            ` : ''}
+        `;
+
+            return card;
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return 'No due date';
+            const date = new Date(dateString);
+            const options = { month: 'short', day: 'numeric', year: 'numeric' };
+            return date.toLocaleDateString('en-US', options);
+        }
+
+        function updateRecentActivity(activities) {
+            const activityList = document.querySelector('.activity-list');
+            if (!activityList || !activities.length) return;
+
+            // Clear existing activities
+            activityList.innerHTML = '';
+
+            // Add new activities
+            activities.slice(0, 5).forEach(activity => {
+                const activityItem = createActivityItem(activity);
+                activityList.appendChild(activityItem);
+            });
+        }
+
+        function updateFlagsTable(data) {
+            if (!data.flags || data.flags.length === 0) return;
+
+            const tableBody = document.querySelector('#flagsTable tbody');
+            if (!tableBody) return;
+
+            // Clear existing rows
+            tableBody.innerHTML = '';
+
+            // Add real flag data (show top 5 on dashboard)
+            data.flags.slice(0, 5).forEach(flag => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                <td>${flag.caseId || 'N/A'}</td>
+                <td>${flag.studentName || 'Unknown'}</td>
+                <td>${flag.assignmentTitle || 'Untitled'}</td>
+                <td>${flag.courseName || 'N/A'}</td>
+                <td>${flag.similarityScore ? flag.similarityScore + '%' : 'N/A'}</td>
+                <td>
+                    <button class="action-btn btn-review" onclick="reviewCase('${flag.id}')">Review</button>
+                </td>
+            `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function createActivityItem(activity) {
+            const item = document.createElement('li');
+            item.className = 'activity-item';
+
+            const iconClass = getActivityIconClass(activity.type);
+            const timeAgo = window.facultyPagesData ?
+                window.facultyPagesData.formatTimeAgo(new Date(activity.createdAt)) :
+                'Recently';
+
+            item.innerHTML = `
+                <div class="activity-icon ${iconClass}">
+                    ${getActivityIcon(activity.type)}
+                </div>
+                <div class="activity-content">
+                    <div class="activity-title">${activity.title}</div>
+                    <div class="activity-desc">${activity.description}</div>
+                    <div class="activity-time">${timeAgo}</div>
+                </div>
+            `;
+
+            return item;
+        }
+
+        function getActivityIconClass(type) {
+            const iconClasses = {
+                'assignment_created': 'icon-green',
+                'flag_reviewed': 'icon-orange',
+                'submission_received': 'icon-blue',
+                'course_updated': 'icon-purple'
+            };
+            return iconClasses[type] || 'icon-blue';
+        }
+
+        function getActivityIcon(type) {
+            const icons = {
+                'assignment_created': '📄',
+                'flag_reviewed': '🚩',
+                'submission_received': '📤',
+                'course_updated': '📚'
+            };
+            return icons[type] || '📋';
+        }
+
+        function getTimeOfDay() {
+            const hour = new Date().getHours();
+            if (hour < 12) return 'Morning';
+            if (hour < 17) return 'Afternoon';
+            return 'Evening';
+        }
+
+        function showErrorState() {
+            const welcomeTitle = document.getElementById('welcomeTitle');
+            const welcomeSubtitle = document.getElementById('welcomeSubtitle');
+
+            if (welcomeTitle) welcomeTitle.textContent = 'Dashboard Unavailable';
+            if (welcomeSubtitle) welcomeSubtitle.textContent = 'Unable to load dashboard data. Please refresh the page or try again later.';
+        }
+
+        // Navigation functions (keep existing functionality)
+        function viewCourses() {
+            window.location.href = 'courses.html';
+        }
+
+        function viewAssignments() {
+            window.location.href = 'assignments.html';
+        }
+
+        function viewPendingReviews() {
+            window.location.href = 'flags.html?filter=pending';
+        }
+
+        function viewFlaggedSubmissions() {
+            window.location.href = 'flags.html';
+        }
+
+        function viewReports() {
+            // Navigate to reports or show reports modal
+            console.log('View reports clicked');
+        }
+
+        function createAssignment() {
+            // Navigate to assignment creation or show modal
+            window.location.href = 'assignments.html?action=create';
+        }
+
+        function createCourse() {
+            // Navigate to course creation
+            window.location.href = 'courses.html?action=create';
+        }
+
+        function viewCourse(courseCode) {
+            console.log('View course:', courseCode);
+            // Navigate to course details
+        }
+
+        function viewStudents(courseCode) {
+            console.log('View students for:', courseCode);
+            // Navigate to students list
+        }
+
+        function viewFlags(courseCode) {
+            console.log('View flags for:', courseCode);
+            window.location.href = `flags.html?course=${courseCode}`;
+        }
+
+        function reviewCase(caseId) {
+            console.log('Review case:', caseId);
+            window.location.href = `flags.html?case=${caseId}`;
+        }
+
+        function viewAllFlags() {
+            window.location.href = 'flags.html';
+        }
+
+        // Auto-refresh dashboard data every 5 minutes
+        setInterval(() => {
+            if (!isLoading) {
+                initializeFacultyDashboard();
+            }
+        }, 5 * 60 * 1000);
+
+        // Refresh data when page becomes visible again
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && !isLoading) {
+                initializeFacultyDashboard();
+            }
+        });
+    </script>
+</body>
+
+</html>

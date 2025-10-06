@@ -1,0 +1,1935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - AcademicGuard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/styles.css">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <!-- Authentication System -->
+    <script src="../../firebase-config.js"></script>
+    <script src="../../auth-utils.js"></script>
+    <script src="../../dashboard-auth.js"></script>
+    
+    <!-- Database and Dashboard Data -->
+    <script src="../../firestore-database.js"></script>
+    <script src="../../firestore-queries.js"></script>
+    <script src="../../student-pages-data.js"></script>
+    
+    <!-- Quick Fix for Index Requirements -->
+    <script src="../../quick-fix-no-indexes.js"></script>
+    <style>
+        :root {
+            --primary: #4a90e2;
+            --secondary: #00c6ff;
+            --accent: #50c878;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --success: #28a745;
+            --purple: #6f42c1;
+            --indigo: #6610f2;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
+            margin: 0;
+            padding: 0;
+            color: #333;
+            min-height: 100vh;
+            padding-top: 80px;
+            padding-bottom: 80px;
+        }
+        
+        /* Header Styles */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+        
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+        }
+        
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--indigo));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 10px rgba(74, 144, 226, 0.3);
+            cursor: pointer;
+        }
+        
+        .user-details {
+            text-align: right;
+            cursor: pointer;
+        }
+        
+        .user-name {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--dark);
+        }
+        
+        .user-role {
+            font-size: 0.85rem;
+            color: #666;
+        }
+        
+        /* Dropdown Styles */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background-color: #fff;
+            min-width: 200px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            z-index: 1;
+            top: 100%;
+            margin-top: 10px;
+            padding: 10px 0;
+            border: 1px solid #eee;
+        }
+        
+        .dropdown-content a {
+            color: #333;
+            padding: 12px 20px;
+            text-decoration: none;
+            display: block;
+            transition: all 0.2s;
+        }
+        
+        .dropdown-content a:hover {
+            background-color: #f5f7fa;
+            color: var(--primary);
+        }
+        
+        .dropdown-content .divider {
+            height: 1px;
+            background-color: #eee;
+            margin: 5px 0;
+        }
+        
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+        
+        .show {
+            display: block;
+        }
+        
+        /* Role Switcher */
+        .role-switcher {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .role-link {
+            text-decoration: none;
+            color: #666;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 20px;
+            transition: all 0.2s ease;
+        }
+        
+        .role-link:hover {
+            background: rgba(74, 144, 226, 0.1);
+            color: var(--primary);
+        }
+        
+        .role-link.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        /* Main Content Styles */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 30px;
+        }
+        
+        /* Content Area */
+        .content {
+            flex: 1;
+            padding: 30px 0;
+            overflow-y: auto;
+        }
+        
+        /* Welcome Banner */
+        .welcome-banner {
+            background: linear-gradient(120deg, var(--primary) 0%, var(--indigo) 100%);
+            border-radius: 20px;
+            padding: 30px;
+            color: white;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(74, 144, 226, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .welcome-banner::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            transform: rotate(30deg);
+        }
+        
+        .welcome-content {
+            position: relative;
+            z-index: 2;
+            max-width: 700px;
+        }
+        
+        .welcome-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+        
+        .welcome-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 25px;
+            max-width: 600px;
+        }
+        
+        .banner-stats {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-item {
+            background: rgba(255,255,255,0.15);
+            border-radius: 15px;
+            padding: 15px 20px;
+            min-width: 150px;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+        }
+        
+        /* Courses and Assignments */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .section-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .section-actions button, .section-actions select {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-weight: 600;
+            color: #555;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .section-actions button:hover, .section-actions select:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .course-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0,0,0,0.03);
+            cursor: pointer;
+        }
+        
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.08);
+        }
+        
+        .course-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .course-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .course-code {
+            background: linear-gradient(135deg, var(--primary), var(--indigo));
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .course-stats {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-box {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+        
+        .stat-box-value {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+        
+        .stat-box-label {
+            font-size: 0.9rem;
+            color: #777;
+            font-weight: 500;
+        }
+        
+        .assignments-list {
+            margin-top: 25px;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+        
+        .assignments-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .assignments-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .assignment-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .assignment-item:last-child {
+            border-bottom: none;
+        }
+        
+        .assignment-info {
+            flex: 1;
+        }
+        
+        .assignment-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+        
+        .assignment-meta {
+            font-size: 0.85rem;
+            color: #888;
+        }
+        
+        .assignment-status {
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .status-submitted {
+            background: rgba(40, 167, 69, 0.15);
+            color: #155724;
+        }
+        
+        .status-flagged {
+            background: rgba(220, 53, 69, 0.15);
+            color: #721c24;
+        }
+        
+        .status-pending {
+            background: rgba(255, 193, 7, 0.15);
+            color: #856404;
+        }
+        
+        .status-late {
+            background: rgba(220, 53, 69, 0.15);
+            color: #721c24;
+        }
+        
+        /* Submissions Section */
+        .submissions-section {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+        
+        .submissions-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .submissions-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        .table-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .search-box {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+            min-width: 200px;
+        }
+        
+        .filter-dropdown {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+            background: white;
+        }
+        
+        .submissions-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .submissions-table th, .submissions-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .submissions-table th {
+            font-weight: 600;
+            color: #666;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+        }
+        
+        .submissions-table th:hover {
+            background-color: #f5f7fa;
+        }
+        
+        .submissions-table th.sortable::after {
+            content: "↕";
+            position: absolute;
+            right: 8px;
+            color: #999;
+        }
+        
+        .submissions-table th.sort-asc::after {
+            content: "↑";
+            color: #4a90e2;
+        }
+        
+        .submissions-table th.sort-desc::after {
+            content: "↓";
+            color: #4a90e2;
+        }
+        
+        .submissions-table th:first-child {
+            border-top-left-radius: 10px;
+        }
+        
+        .submissions-table th:last-child {
+            border-top-right-radius: 10px;
+        }
+        
+        .action-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin: 2px;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(135deg, var(--primary), var(--indigo));
+            color: white;
+        }
+        
+        .btn-view {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-appeal {
+            background: var(--warning);
+            color: white;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        /* Recent Activity */
+        .activity-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+        
+        .activity-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .activity-item {
+            display: flex;
+            gap: 20px;
+            padding: 20px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+        
+        .activity-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+        
+        .activity-content {
+            flex: 1;
+        }
+        
+        .activity-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+        
+        .activity-desc {
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+        }
+        
+        .activity-time {
+            font-size: 0.85rem;
+            color: #999;
+        }
+        
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            padding: 10px 20px;
+            z-index: 100;
+            display: flex;
+            gap: 15px;
+        }
+        
+        .nav-item-bottom {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            text-decoration: none;
+            color: #666;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 8px 12px;
+            border-radius: 20px;
+            min-width: 50px;
+            transition: all 0.2s ease;
+        }
+        
+        .nav-item-bottom.active {
+            color: #4a90e2;
+            background: rgba(74, 144, 226, 0.1);
+        }
+        
+        .nav-item-bottom i {
+            font-size: 1rem;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .close-modal:hover {
+            color: #333;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1001;
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            background: #28a745;
+        }
+        
+        .notification.error {
+            background: #dc3545;
+        }
+        
+        .notification.warning {
+            background: #ffc107;
+            color: #212529;
+        }
+        
+        /* Loading and Empty States */
+        .loading-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            text-align: center;
+            color: #666;
+        }
+        
+        .loading-row, .empty-row {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            text-align: center;
+            color: #666;
+        }
+        
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+        
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+        
+        .error-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            text-align: center;
+            color: #666;
+        }
+        
+        .error-state-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+        
+        .error-state h3 {
+            margin-bottom: 10px;
+            color: var(--danger);
+        }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .content {
+                padding: 20px 15px;
+            }
+            
+            .welcome-banner {
+                padding: 20px;
+            }
+            
+            .welcome-title {
+                font-size: 1.8rem;
+            }
+            
+            .banner-stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .stat-item {
+                width: 100%;
+            }
+            
+            .courses-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .bottom-nav {
+                gap: 5px;
+                padding: 8px 15px;
+            }
+            
+            .nav-item-bottom {
+                padding: 6px 8px;
+                min-width: 40px;
+                font-size: 0.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-title">
+            <img src="../../assets/logo.svg" alt="AIMS Logo" style="height: 40px;">
+        </div>
+        <div class="dropdown">
+            <div class="user-info">
+                <div class="user-details">
+                    <div class="user-name">Alex Thompson</div>
+                    <div class="user-role">Computer Science Major</div>
+                </div>
+                <div class="user-avatar">AT</div>
+            </div>
+            <div class="dropdown-content">
+                <a href="#">Profile Settings</a>
+                <a href="#">Account Settings</a>
+                <div class="divider"></div>
+                <a href="#">Help Center</a>
+                <a href="#">Documentation</a>
+                <div class="divider"></div>
+                <a href="#">Sign Out</a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Content -->
+        <div class="content">
+            <!-- Welcome Banner -->
+            <div class="welcome-banner">
+                <div class="welcome-content">
+                    <h1 class="welcome-title">Good Morning, Alex! 👋</h1>
+                    <p class="welcome-subtitle">You have 3 assignments due this week and 1 pending appeal. Keep up the great work with your studies!</p>
+                    <div class="banner-stats">
+                        <div class="stat-item">
+                            <div class="stat-label">Active Courses</div>
+                            <div class="stat-value">5</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Assignments Due</div>
+                            <div class="stat-value">3</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Pending Appeals</div>
+                            <div class="stat-value">1</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Courses Grid -->
+            <div class="section-header">
+                <div class="section-title">Your Courses</div>
+                <div class="section-actions">
+                    <button onclick="viewAllCourses()">View All Courses</button>
+                </div>
+            </div>
+            
+            <div class="courses-grid">
+                <div class="course-card" onclick="viewCourse('CS 101')">
+                    <div class="course-header">
+                        <div class="course-title">Introduction to Programming</div>
+                        <div class="course-code">CS 101</div>
+                    </div>
+                    <div class="course-stats">
+                        <div class="stat-box">
+                            <div class="stat-box-value">5</div>
+                            <div class="stat-box-label">Assignments</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-box-value">4</div>
+                            <div class="stat-box-label">Submitted</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-box-value">1</div>
+                            <div class="stat-box-label">Pending</div>
+                        </div>
+                    </div>
+                    <div class="assignments-list">
+                        <div class="assignments-header">
+                            <div class="assignments-title">Upcoming Assignments</div>
+                        </div>
+                        <div class="assignment-item">
+                            <div class="assignment-info">
+                                <div class="assignment-name">Control Structures</div>
+                                <div class="assignment-meta">Due: Oct 17, 2025</div>
+                            </div>
+                            <div class="assignment-status status-pending">Due Soon</div>
+                        </div>
+                        <div class="assignment-item">
+                            <div class="assignment-info">
+                                <div class="assignment-name">Functions & Arrays</div>
+                                <div class="assignment-meta">Due: Oct 24, 2025</div>
+                            </div>
+                            <div class="assignment-status status-pending">Upcoming</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="course-card" onclick="viewCourse('PSY 101')">
+                    <div class="course-header">
+                        <div class="course-title">Introduction to Psychology</div>
+                        <div class="course-code">PSY 101</div>
+                    </div>
+                    <div class="course-stats">
+                        <div class="stat-box">
+                            <div class="stat-box-value">4</div>
+                            <div class="stat-box-label">Assignments</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-box-value">4</div>
+                            <div class="stat-box-label">Submitted</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-box-value">0</div>
+                            <div class="stat-box-label">Pending</div>
+                        </div>
+                    </div>
+                    <div class="assignments-list">
+                        <div class="assignments-header">
+                            <div class="assignments-title">Recent Assignments</div>
+                        </div>
+                        <div class="assignment-item">
+                            <div class="assignment-info">
+                                <div class="assignment-name">Research Paper</div>
+                                <div class="assignment-meta">Graded: Sep 28, 2025</div>
+                            </div>
+                            <div class="assignment-status status-submitted">A-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Submissions Section -->
+            <div class="submissions-section">
+                <div class="submissions-header">
+                    <div class="submissions-title">Your Recent Submissions</div>
+                    <button onclick="viewAllSubmissions()">View All Submissions</button>
+                </div>
+                <div class="table-controls">
+                    <input type="text" id="submissionSearch" class="search-box" placeholder="Search submissions..." onkeyup="filterTable()">
+                    <select id="statusFilter" class="filter-dropdown" onchange="filterTable()">
+                        <option value="">All Statuses</option>
+                        <option value="flagged">Flagged</option>
+                        <option value="submitted">Graded</option>
+                        <option value="pending">Pending</option>
+                    </select>
+                </div>
+                <div class="table-container">
+                    <table class="submissions-table" id="submissionsTable">
+                        <thead>
+                            <tr>
+                                <th class="sortable" onclick="sortTable(0)">Assignment</th>
+                                <th class="sortable" onclick="sortTable(1)">Course</th>
+                                <th class="sortable" onclick="sortTable(2)">Submitted Date</th>
+                                <th class="sortable" onclick="sortTable(3)">Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Research Paper</td>
+                                <td>Psychology 101</td>
+                                <td>Sep 25, 2025</td>
+                                <td><span class="status-flagged">Flagged</span></td>
+                                <td>
+                                    <button class="action-btn btn-view" onclick="viewSubmission('PSY-2025-001')">View</button>
+                                    <button class="action-btn btn-appeal" onclick="fileAppeal('PSY-2025-001')">Appeal</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Programming Project</td>
+                                <td>CS 202</td>
+                                <td>Sep 20, 2025</td>
+                                <td><span class="status-submitted">Graded: A</span></td>
+                                <td>
+                                    <button class="action-btn btn-view" onclick="viewSubmission('CS-2025-002')">View</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Essay #2</td>
+                                <td>English 201</td>
+                                <td>Sep 15, 2025</td>
+                                <td><span class="status-flagged">Flagged</span></td>
+                                <td>
+                                    <button class="action-btn btn-view" onclick="viewSubmission('ENG-2025-003')">View</button>
+                                    <button class="action-btn btn-appeal" onclick="fileAppeal('ENG-2025-003')">Appeal</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Lab Report</td>
+                                <td>Biology 101</td>
+                                <td>Sep 10, 2025</td>
+                                <td><span class="status-submitted">Graded: B+</span></td>
+                                <td>
+                                    <button class="action-btn btn-view" onclick="viewSubmission('BIO-2025-004')">View</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Recent Activity -->
+            <div class="section-header">
+                <div class="section-title">Recent Activity</div>
+                <div class="section-actions">
+                    <button onclick="viewAllActivity()">View All</button>
+                </div>
+            </div>
+            
+            <div class="activity-card">
+                <ul class="activity-list">
+                    <li class="activity-item">
+                        <div class="activity-icon" style="background: rgba(220, 53, 69, 0.15); color: #dc3545;">
+                            🚩
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">Submission flagged for review</div>
+                            <div class="activity-desc">Psychology 101 - Research Paper</div>
+                            <div class="activity-time">2 hours ago</div>
+                        </div>
+                    </li>
+                    <li class="activity-item">
+                        <div class="activity-icon" style="background: rgba(40, 167, 69, 0.15); color: #28a745;">
+                            ✅
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">Assignment graded</div>
+                            <div class="activity-desc">CS 202 - Programming Project: A</div>
+                            <div class="activity-time">1 day ago</div>
+                        </div>
+                    </li>
+                    <li class="activity-item">
+                        <div class="activity-icon" style="background: rgba(255, 193, 7, 0.15); color: #ffc107;">
+                            📝
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">Appeal status updated</div>
+                            <div class="activity-desc">English 201 - Essay #2: Under Review</div>
+                            <div class="activity-time">2 days ago</div>
+                        </div>
+                    </li>
+                    <li class="activity-item">
+                        <div class="activity-icon" style="background: rgba(74, 144, 226, 0.15); color: #4a90e2;">
+                            📄
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">New assignment posted</div>
+                            <div class="activity-desc">CS 101 - Functions & Arrays</div>
+                            <div class="activity-time">3 days ago</div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-item-bottom active" data-page="dashboard">
+            <span>Dashboard</span>
+        </a>
+        <a href="courses.html" class="nav-item-bottom" data-page="courses">
+            <span>Courses</span>
+        </a>
+        <a href="assignments.html" class="nav-item-bottom" data-page="assignments">
+            <span>Assignments</span>
+        </a>
+        <a href="submissions.html" class="nav-item-bottom" data-page="submissions">
+            <span>Submissions</span>
+        </a>
+        <a href="messages.html" class="nav-item-bottom" data-page="messages">
+            <span>Messages</span>
+        </a>
+    </nav>
+    
+    <!-- Modals -->
+    <div id="fileAppealModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">File Appeal</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Submission ID</label>
+                    <input type="text" class="form-control" id="submissionId" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Course</label>
+                    <input type="text" class="form-control" id="appealCourse" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Assignment</label>
+                    <input type="text" class="form-control" id="appealAssignment" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="appealReason">Reason for Appeal</label>
+                    <select id="appealReason" class="form-control">
+                        <option value="">Select a reason</option>
+                        <option value="misinterpretation">Misinterpretation of Work</option>
+                        <option value="false_positive">False Positive Detection</option>
+                        <option value="collaboration">Authorized Collaboration</option>
+                        <option value="citation">Citation Issues</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="appealDetails">Appeal Details</label>
+                    <textarea id="appealDetails" class="form-control" rows="5" placeholder="Explain why you believe this flag was incorrect..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="supportingDocs">Supporting Documents</label>
+                    <input type="file" id="supportingDocs" class="form-control" multiple>
+                    <small class="form-text">Upload any documents that support your appeal (optional)</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary close-modal-btn">Cancel</button>
+                <button class="action-btn" onclick="submitAppeal()">Submit Appeal</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="viewSubmissionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Submission Details</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Submission ID</label>
+                    <input type="text" class="form-control" id="viewSubmissionId" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Course</label>
+                    <input type="text" class="form-control" id="viewCourse" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Assignment</label>
+                    <input type="text" class="form-control" id="viewAssignment" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Submitted Date</label>
+                    <input type="text" class="form-control" id="submittedDate" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <input type="text" class="form-control" id="submissionStatus" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Feedback</label>
+                    <textarea class="form-control" id="submissionFeedback" rows="4" readonly></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary close-modal-btn">Close</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notifications -->
+    <div id="notification" class="notification"></div>
+
+    <script>
+        // Global variables
+        let dashboardData = null;
+        let unsubscribeListeners = [];
+        
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log('Initializing student dashboard...');
+            
+            // Wait for Firebase and data management to be ready
+            await waitForServices();
+            
+            // Wait for authentication to complete
+            await waitForAuth();
+            
+            // Load dashboard data
+            await loadDashboardData();
+            
+            // Set up dropdown functionality
+            setupDropdown();
+            
+            // Set up modal functionality
+            setupModals();
+            
+            console.log('Student dashboard initialized successfully');
+        });
+        
+        // Wait for required services
+        function waitForServices() {
+            return new Promise((resolve) => {
+                const checkServices = () => {
+                    if (typeof firebase !== 'undefined' && window.db && window.studentPagesData) {
+                        resolve();
+                    } else {
+                        setTimeout(checkServices, 100);
+                    }
+                };
+                checkServices();
+            });
+        }
+        
+        // Wait for authentication to complete
+        function waitForAuth() {
+            return new Promise((resolve) => {
+                const checkAuth = () => {
+                    // Check if dashboardAuth is available and user is authenticated
+                    if (typeof window.dashboardAuth !== 'undefined' && 
+                        window.dashboardAuth.getCurrentUser() !== null) {
+                        resolve();
+                    } else {
+                        // Wait for auth state to change
+                        setTimeout(checkAuth, 100);
+                    }
+                };
+                checkAuth();
+            });
+        }
+        
+        // Load dashboard data
+        async function loadDashboardData() {
+            try {
+                console.log('Loading dashboard data...');
+                
+                // Show loading states
+                showLoadingStates();
+                
+                // Ensure we have an authenticated user
+                const currentUser = window.dashboardAuth.getCurrentUser();
+                if (!currentUser) {
+                    console.log('No authenticated user, redirecting to login...');
+                    window.location.href = '/pages/login.html';
+                    return;
+                }
+                
+                // Update user pages data with current user
+                if (window.studentPagesData) {
+                    await window.studentPagesData.getCurrentUser();
+                }
+                
+                // Fetch data from student pages data module
+                dashboardData = await window.studentPagesData.getDashboardData();
+                
+                // Update UI with real data
+                updateWelcomeBanner(dashboardData.stats);
+                updateCoursesSection(dashboardData.courses);
+                updateSubmissionsSection(dashboardData.submissions);
+                updateRecentActivity();
+                
+                // Update user info
+                updateUserInfo(dashboardData.user);
+                
+                console.log('Dashboard data loaded successfully');
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+                showErrorState('Error loading dashboard data. Please refresh the page.');
+            }
+        }
+        
+        // Show loading states
+        function showLoadingStates() {
+            // Welcome banner stats
+            document.querySelectorAll('.stat-value').forEach(el => {
+                el.innerHTML = '<div class="spinner"></div>';
+            });
+            
+            // Courses section
+            const coursesGrid = document.querySelector('.courses-grid');
+            coursesGrid.innerHTML = `
+                <div class="loading-placeholder">
+                    <div class="spinner"></div>
+                    <div style="margin-top: 10px;">Loading courses...</div>
+                </div>
+            `;
+            
+            // Submissions section
+            const submissionsTableBody = document.querySelector('#submissionsTable tbody');
+            submissionsTableBody.innerHTML = `
+                <tr>
+                    <td colspan="5" class="loading-row">
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 10px;">
+                            <div class="spinner"></div>
+                            <span>Loading submissions...</span>
+                        </div>
+                    </td>
+                </tr>
+            `;
+            
+            // Recent activity
+            const activityList = document.querySelector('.activity-list');
+            activityList.innerHTML = `
+                <li class="activity-item">
+                    <div class="loading-placeholder">
+                        <div class="spinner"></div>
+                        <div style="margin-top: 10px;">Loading activity...</div>
+                    </div>
+                </li>
+            `;
+        }
+        
+        // Update welcome banner with real data
+        function updateWelcomeBanner(stats) {
+            document.querySelector('.welcome-title').textContent = `Good Morning, ${dashboardData.user?.displayName || 'Student'}! 👋`;
+            document.querySelector('.welcome-subtitle').textContent = 
+                `You have ${stats.pendingAssignments || 0} assignments due this week and ${stats.pendingAppeals || 0} pending appeal(s). Keep up the great work with your studies!`;
+            
+            // Update stats
+            document.querySelectorAll('.stat-item')[0].querySelector('.stat-value').textContent = stats.totalCourses || 0;
+            document.querySelectorAll('.stat-item')[1].querySelector('.stat-value').textContent = stats.pendingAssignments || 0;
+            document.querySelectorAll('.stat-item')[2].querySelector('.stat-value').textContent = stats.pendingAppeals || 0;
+        }
+        
+        // Update courses section with real data
+        function updateCoursesSection(courses) {
+            const coursesGrid = document.querySelector('.courses-grid');
+            
+            if (courses.length === 0) {
+                coursesGrid.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📚</div>
+                        <h3>No Courses Found</h3>
+                        <p>You are not currently enrolled in any courses.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            coursesGrid.innerHTML = courses.slice(0, 2).map(course => `
+                <div class="course-card" onclick="viewCourse('${course.id}')">
+                    <div class="course-header">
+                        <div class="course-title">${course.name || 'Untitled Course'}</div>
+                        <div class="course-code">${course.code || 'N/A'}</div>
+                    </div>
+                    <div class="course-stats">
+                        <div class="stat-box">
+                            <div class="stat-box-value">${course.totalAssignments || 0}</div>
+                            <div class="stat-box-label">Assignments</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-box-value">${course.submittedAssignments || 0}</div>
+                            <div class="stat-box-label">Submitted</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-box-value">${course.pendingAssignments || 0}</div>
+                            <div class="stat-box-label">Pending</div>
+                        </div>
+                    </div>
+                    <div class="assignments-list">
+                        <div class="assignments-header">
+                            <div class="assignments-title">Upcoming Assignments</div>
+                        </div>
+                        ${course.upcomingAssignments && course.upcomingAssignments.length > 0 ? 
+                            course.upcomingAssignments.slice(0, 2).map(assignment => `
+                                <div class="assignment-item">
+                                    <div class="assignment-info">
+                                        <div class="assignment-name">${assignment.title || 'Untitled Assignment'}</div>
+                                        <div class="assignment-meta">Due: ${formatDate(assignment.dueDate?.toDate?.() || new Date(assignment.dueDate))}</div>
+                                    </div>
+                                    <div class="assignment-status status-${getStatusClass(assignment.submissionStatus || 'pending')}">${getStatusText(assignment.submissionStatus || 'Pending')}</div>
+                                </div>
+                            `).join('') : 
+                            '<div class="assignment-item"><div class="assignment-info"><div class="assignment-name">No upcoming assignments</div></div></div>'
+                        }
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Update submissions section with real data
+        function updateSubmissionsSection(submissions) {
+            const submissionsTableBody = document.querySelector('#submissionsTable tbody');
+            
+            if (submissions.length === 0) {
+                submissionsTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="empty-row">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">📄</div>
+                                <h3>No Submissions Yet</h3>
+                                <p>You haven't submitted any assignments yet.</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            submissionsTableBody.innerHTML = submissions.slice(0, 5).map(submission => `
+                <tr>
+                    <td>
+                        <div class="assignment-title">${submission.assignmentTitle || 'Unknown Assignment'}</div>
+                        <div class="assignment-course">${submission.courseName || 'Unknown Course'}</div>
+                    </td>
+                    <td>${submission.courseName || 'N/A'}</td>
+                    <td>${formatDate(submission.submittedAt?.toDate?.() || new Date(submission.submittedAt))}</td>
+                    <td><span class="status-${getStatusClass(submission.status || 'submitted')}">${getStatusText(submission.status || 'Submitted')}</span></td>
+                    <td>
+                        <button class="action-btn btn-view" onclick="viewSubmission('${submission.id}')">View</button>
+                        ${submission.status === 'flagged' ? 
+                            `<button class="action-btn btn-appeal" onclick="fileAppeal('${submission.id}')">Appeal</button>` : 
+                            ''
+                        }
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        // Update recent activity
+        async function updateRecentActivity() {
+            try {
+                const activity = await window.studentPagesData.getRecentActivity();
+                const activityList = document.querySelector('.activity-list');
+                
+                if (activity.length === 0) {
+                    activityList.innerHTML = `
+                        <li class="activity-item">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">🔔</div>
+                                <h3>No Recent Activity</h3>
+                                <p>There's no recent activity to display.</p>
+                            </div>
+                        </li>
+                    `;
+                    return;
+                }
+                
+                activityList.innerHTML = activity.map(item => `
+                    <li class="activity-item">
+                        <div class="activity-icon" style="background: ${getActivityIconBackground(item.type)}; color: ${getActivityIconColor(item.type)};">
+                            ${getActivityIcon(item.type)}
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">${item.title || 'Activity'}</div>
+                            <div class="activity-desc">${item.description || ''}</div>
+                            <div class="activity-time">${formatTimeAgo(item.createdAt?.toDate?.() || new Date(item.createdAt))}</div>
+                        </div>
+                    </li>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading recent activity:', error);
+                document.querySelector('.activity-list').innerHTML = `
+                    <li class="activity-item">
+                        <div class="error-state">
+                            <div class="error-state-icon">⚠️</div>
+                            <h3>Error Loading Activity</h3>
+                            <p>Failed to load recent activity. Please try again later.</p>
+                        </div>
+                    </li>
+                `;
+            }
+        }
+        
+        // Update user info
+        function updateUserInfo(user) {
+            // Use authenticated user data if available
+            const authUser = window.dashboardAuth.getCurrentUser();
+            const userProfile = window.dashboardAuth.getUserProfile();
+            
+            if (userProfile) {
+                document.querySelector('.user-name').textContent = userProfile.displayName || authUser.email || 'Student';
+                document.querySelector('.user-role').textContent = userProfile.department ? 
+                    `${userProfile.department} Major` : 
+                    'Student';
+                
+                // Update avatar
+                const avatarElement = document.querySelector('.user-avatar');
+                if (userProfile.photoURL) {
+                    avatarElement.textContent = '';
+                    avatarElement.style.background = 'none';
+                    avatarElement.innerHTML = `<img src="${userProfile.photoURL}" alt="Profile" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`;
+                } else {
+                    avatarElement.textContent = getInitials(userProfile.displayName || authUser.email || 'S');
+                }
+            } else if (user) {
+                document.querySelector('.user-name').textContent = user.displayName || 'Student';
+                document.querySelector('.user-role').textContent = user.department ? 
+                    `${user.department} Major` : 
+                    'Student';
+                
+                // Update avatar
+                const avatarElement = document.querySelector('.user-avatar');
+                if (user.photoURL) {
+                    avatarElement.textContent = '';
+                    avatarElement.style.background = 'none';
+                    avatarElement.innerHTML = `<img src="${user.photoURL}" alt="Profile" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`;
+                } else {
+                    avatarElement.textContent = getInitials(user.displayName || 'S');
+                }
+            }
+        }
+        
+        // Helper functions
+        function formatDate(date) {
+            if (!date) return 'N/A';
+            return new Intl.DateTimeFormat('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            }).format(date);
+        }
+        
+        function formatTimeAgo(date) {
+            if (!date) return 'Unknown time';
+            return window.studentPagesData.formatTimeAgo(date);
+        }
+        
+        function getStatusClass(status) {
+            const statusMap = {
+                'submitted': 'submitted',
+                'pending': 'pending',
+                'flagged': 'flagged',
+                'graded': 'submitted',
+                'late': 'late'
+            };
+            return statusMap[status.toLowerCase()] || 'pending';
+        }
+        
+        function getStatusText(status) {
+            const statusMap = {
+                'submitted': 'Submitted',
+                'pending': 'Pending',
+                'flagged': 'Flagged',
+                'graded': 'Graded',
+                'late': 'Late'
+            };
+            return statusMap[status.toLowerCase()] || status;
+        }
+        
+        function getActivityIcon(type) {
+            const iconMap = {
+                'submission_flagged': '🚩',
+                'assignment_graded': '✅',
+                'appeal_updated': '🔔',
+                'assignment_posted': '📄',
+                'default': 'ℹ️'
+            };
+            return iconMap[type] || iconMap.default;
+        }
+        
+        function getActivityIconBackground(type) {
+            const backgroundMap = {
+                'submission_flagged': 'rgba(220, 53, 69, 0.15)',
+                'assignment_graded': 'rgba(40, 167, 69, 0.15)',
+                'appeal_updated': 'rgba(255, 193, 7, 0.15)',
+                'assignment_posted': 'rgba(74, 144, 226, 0.15)',
+                'default': 'rgba(108, 117, 125, 0.15)'
+            };
+            return backgroundMap[type] || backgroundMap.default;
+        }
+        
+        function getActivityIconColor(type) {
+            const colorMap = {
+                'submission_flagged': '#dc3545',
+                'assignment_graded': '#28a745',
+                'appeal_updated': '#ffc107',
+                'assignment_posted': '#4a90e2',
+                'default': '#6c757d'
+            };
+            return colorMap[type] || colorMap.default;
+        }
+        
+        function getInitials(name) {
+            return name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+        }
+        
+        function showErrorState(message) {
+            // Show error notification
+            showNotification(message, 'error');
+            
+            // Update UI elements with error states
+            document.querySelector('.courses-grid').innerHTML = `
+                <div class="error-state">
+                    <div class="error-state-icon">⚠️</div>
+                    <h3>Error Loading Data</h3>
+                    <p>${message}</p>
+                </div>
+            `;
+        }
+        
+        // Dropdown functionality
+        function setupDropdown() {
+            const dropdown = document.querySelector('.dropdown');
+            const userAvatar = document.querySelector('.user-avatar');
+            const userDetails = document.querySelector('.user-details');
+            const dropdownContent = document.querySelector('.dropdown-content');
+            
+            function toggleDropdown() {
+                dropdownContent.classList.toggle('show');
+            }
+            
+            userAvatar.addEventListener('click', toggleDropdown);
+            userDetails.addEventListener('click', toggleDropdown);
+            
+            // Close dropdown when clicking outside
+            window.addEventListener('click', function(event) {
+                if (!dropdown.contains(event.target)) {
+                    dropdownContent.classList.remove('show');
+                }
+            });
+        }
+        
+        // Modal functionality
+        function setupModals() {
+            // Modal elements
+            const modals = document.querySelectorAll('.modal');
+            const closeModalButtons = document.querySelectorAll('.close-modal, .close-modal-btn');
+            
+            // Open modal function
+            window.openModal = function(modalId) {
+                document.getElementById(modalId).style.display = 'flex';
+            }
+            
+            // Close modal function
+            window.closeModal = function(modalId) {
+                document.getElementById(modalId).style.display = 'none';
+            }
+            
+            // Close modals when clicking outside
+            window.addEventListener('click', function(event) {
+                modals.forEach(modal => {
+                    if (event.target === modal) {
+                        modal.style.display = 'none';
+                    }
+                });
+            });
+            
+            // Close button event listeners
+            closeModalButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const modal = this.closest('.modal');
+                    if (modal) {
+                        modal.style.display = 'none';
+                    }
+                });
+            });
+        }
+        
+        // Button functionality
+        function viewAllCourses() {
+            window.location.href = 'courses.html';
+        }
+        
+        function viewCourse(courseId) {
+            // In a real implementation, this would navigate to the course details page
+            alert('Viewing course: ' + courseId);
+        }
+        
+        function viewAllSubmissions() {
+            window.location.href = 'submissions.html';
+        }
+        
+        async function viewSubmission(submissionId) {
+            try {
+                // Fetch submission details
+                const submission = await window.studentPagesData.getStudentSubmissions()
+                    .then(submissions => submissions.find(s => s.id === submissionId));
+                
+                if (submission) {
+                    document.getElementById('viewSubmissionId').value = submission.id;
+                    document.getElementById('viewCourse').value = submission.courseName || 'N/A';
+                    document.getElementById('viewAssignment').value = submission.assignmentTitle || 'N/A';
+                    document.getElementById('submittedDate').value = formatDate(submission.submittedAt?.toDate?.() || new Date(submission.submittedAt));
+                    document.getElementById('submissionStatus').value = getStatusText(submission.status || 'Submitted');
+                    document.getElementById('submissionFeedback').value = submission.feedback || 'No feedback provided yet.';
+                    openModal('viewSubmissionModal');
+                } else {
+                    showNotification('Submission not found.', 'error');
+                }
+            } catch (error) {
+                console.error('Error fetching submission:', error);
+                showNotification('Error loading submission details.', 'error');
+            }
+        }
+        
+        async function fileAppeal(submissionId) {
+            try {
+                // Fetch submission details for appeal
+                const submission = await window.studentPagesData.getStudentSubmissions()
+                    .then(submissions => submissions.find(s => s.id === submissionId));
+                
+                if (submission) {
+                    document.getElementById('submissionId').value = submission.id;
+                    document.getElementById('appealCourse').value = submission.courseName || 'N/A';
+                    document.getElementById('appealAssignment').value = submission.assignmentTitle || 'N/A';
+                    openModal('fileAppealModal');
+                } else {
+                    showNotification('Submission not found.', 'error');
+                }
+            } catch (error) {
+                console.error('Error preparing appeal:', error);
+                showNotification('Error preparing appeal form.', 'error');
+            }
+        }
+        
+        function viewAllActivity() {
+            // In a real implementation, this would navigate to a full activity page
+            alert('Viewing all activity...');
+        }
+        
+        // Modal actions
+        async function submitAppeal() {
+            const submissionId = document.getElementById('submissionId').value;
+            const reason = document.getElementById('appealReason').value;
+            const details = document.getElementById('appealDetails').value;
+            
+            if (!reason || !details) {
+                showNotification('Please select a reason and provide details for your appeal.', 'error');
+                return;
+            }
+            
+            try {
+                // In a real app, you would submit the appeal to Firestore
+                // For now, we'll just show a success message
+                showNotification(`Appeal for submission ${submissionId} filed successfully.`, 'success');
+                closeModal('fileAppealModal');
+                document.getElementById('fileAppealModal').querySelector('form')?.reset();
+            } catch (error) {
+                console.error('Error submitting appeal:', error);
+                showNotification('Error submitting appeal. Please try again.', 'error');
+            }
+        }
+        
+        // Notification system
+        function showNotification(message, type) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = 'notification ' + type;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Enhanced table functionality
+        let currentSortColumn = -1;
+        let sortDirection = 'asc';
+        
+        function sortTable(columnIndex) {
+            const table = document.getElementById('submissionsTable');
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            const headers = table.querySelectorAll('th.sortable');
+            
+            // Reset sort indicators
+            headers.forEach(header => {
+                header.classList.remove('sort-asc', 'sort-desc');
+            });
+            
+            // Determine sort direction
+            if (currentSortColumn === columnIndex) {
+                sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                sortDirection = 'asc';
+                currentSortColumn = columnIndex;
+            }
+            
+            // Update sort indicator
+            headers[columnIndex].classList.add(sortDirection === 'asc' ? 'sort-asc' : 'sort-desc');
+            
+            // Sort rows
+            rows.sort((a, b) => {
+                const aText = a.cells[columnIndex].textContent.trim();
+                const bText = b.cells[columnIndex].textContent.trim();
+                
+                // Handle date values
+                if (columnIndex === 2) {
+                    const aDate = new Date(aText);
+                    const bDate = new Date(bText);
+                    return sortDirection === 'asc' ? aDate - bDate : bDate - aDate;
+                }
+                
+                // Handle text values
+                return sortDirection === 'asc' ? 
+                    aText.localeCompare(bText) : 
+                    bText.localeCompare(aText);
+            });
+            
+            // Re-append sorted rows
+            rows.forEach(row => tbody.appendChild(row));
+        }
+        
+        function filterTable() {
+            const searchInput = document.getElementById('submissionSearch');
+            const statusFilter = document.getElementById('statusFilter');
+            const table = document.getElementById('submissionsTable');
+            const tbody = table.querySelector('tbody');
+            const rows = tbody.querySelectorAll('tr');
+            
+            const searchTerm = searchInput.value.toLowerCase();
+            const statusValue = statusFilter.value.toLowerCase();
+            
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                const statusCell = row.querySelector('.status-badge, span[class*="status-"]');
+                let matchesSearch = false;
+                let matchesStatus = true;
+                
+                // Check search term
+                cells.forEach(cell => {
+                    if (cell.textContent.toLowerCase().includes(searchTerm)) {
+                        matchesSearch = true;
+                    }
+                });
+                
+                // Check status filter
+                if (statusValue && statusCell) {
+                    const statusText = statusCell.textContent.toLowerCase();
+                    if (!statusText.includes(statusValue)) {
+                        matchesStatus = false;
+                    }
+                }
+                
+                // Show/hide row based on filters
+                if (matchesSearch && matchesStatus) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

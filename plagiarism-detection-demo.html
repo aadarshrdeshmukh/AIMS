@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plagiarism Detection Demo - AcademicGuard</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .demo-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .text-input {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .text-input h3 {
+            margin-top: 0;
+            color: #4a90e2;
+        }
+
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            resize: vertical;
+        }
+
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .control-group {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .control-group label {
+            font-weight: 600;
+            min-width: 120px;
+        }
+
+        input,
+        select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-family: inherit;
+        }
+
+        .analyze-btn {
+            background: #4a90e2;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .analyze-btn:hover {
+            background: #357abd;
+            transform: translateY(-2px);
+        }
+
+        .analyze-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .results h3 {
+            margin-top: 0;
+            color: #4a90e2;
+        }
+
+        .similarity-score {
+            font-size: 2rem;
+            font-weight: bold;
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .score-high {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .score-medium {
+            background: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .score-low {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .algorithm-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .algorithm-card {
+            padding: 15px;
+            border-radius: 8px;
+            background: #f8f9fa;
+            border-left: 4px solid #4a90e2;
+        }
+
+        .algorithm-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+            text-transform: capitalize;
+        }
+
+        .algorithm-score {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4a90e2;
+        }
+
+        .suspicious-passages {
+            margin-top: 20px;
+        }
+
+        .passage {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .passage-similarity {
+            font-weight: bold;
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .passage-text {
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            margin: 5px 0;
+            font-style: italic;
+        }
+
+        .metadata {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .sample-texts {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .sample-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+
+        .sample-btn:hover {
+            background: #218838;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4a90e2;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .demo-container {
+                grid-template-columns: 1fr;
+            }
+
+            .control-group {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .algorithm-results {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>🔍 AcademicGuard Plagiarism Detection Demo</h1>
+        <p>Advanced DSA algorithms for comprehensive text similarity analysis</p>
+    </div>
+
+    <div class="sample-texts">
+        <h3>📝 Sample Texts</h3>
+        <p>Click to load sample texts for testing:</p>
+        <button class="sample-btn" onclick="loadSample('original')">Original Text</button>
+        <button class="sample-btn" onclick="loadSample('paraphrased')">Paraphrased Version</button>
+        <button class="sample-btn" onclick="loadSample('plagiarized')">Plagiarized Text</button>
+        <button class="sample-btn" onclick="loadSample('different')">Different Text</button>
+    </div>
+
+    <div class="demo-container">
+        <div class="text-input">
+            <h3>📄 Document 1</h3>
+            <textarea id="text1" placeholder="Enter the first document text here..."></textarea>
+        </div>
+
+        <div class="text-input">
+            <h3>📄 Document 2</h3>
+            <textarea id="text2" placeholder="Enter the second document text here..."></textarea>
+        </div>
+    </div>
+
+    <div class="controls">
+        <h3>⚙️ Analysis Settings</h3>
+        <div class="control-group">
+            <label>Shingle Size:</label>
+            <input type="number" id="shingleSize" value="4" min="2" max="10">
+        </div>
+        <div class="control-group">
+            <label>MinHash Functions:</label>
+            <input type="number" id="minHashFunctions" value="100" min="50" max="500">
+        </div>
+        <div class="control-group">
+            <label>N-gram Size:</label>
+            <input type="number" id="ngramSize" value="3" min="2" max="8">
+        </div>
+        <div class="control-group">
+            <label>Window Size:</label>
+            <input type="number" id="windowSize" value="20" min="10" max="50">
+        </div>
+        <div class="control-group">
+            <label>Suspicious Threshold:</label>
+            <input type="number" id="suspiciousThreshold" value="0.7" min="0.1" max="1.0" step="0.1">
+        </div>
+        <div class="control-group">
+            <button class="analyze-btn" onclick="analyzePlagiarismDemo()" id="analyzeBtn">
+                🔍 Analyze Plagiarism
+            </button>
+        </div>
+    </div>
+
+    <div id="results" class="results" style="display: none;">
+        <h3>📊 Analysis Results</h3>
+
+        <div id="overallScore" class="similarity-score">
+            <!-- Overall similarity score will be displayed here -->
+        </div>
+
+        <div id="algorithmResults" class="algorithm-results">
+            <!-- Individual algorithm results will be displayed here -->
+        </div>
+
+        <div id="suspiciousPassages" class="suspicious-passages">
+            <!-- Suspicious passages will be displayed here -->
+        </div>
+
+        <div id="metadata" class="metadata">
+            <!-- Analysis metadata will be displayed here -->
+        </div>
+    </div>
+
+    <!-- Include the plagiarism detection module -->
+    <script src="plagiarism-detection.js"></script>
+
+    <script>
+        // Sample texts for demonstration
+        const sampleTexts = {
+            original: `Artificial intelligence (AI) is intelligence demonstrated by machines, in contrast to the natural intelligence displayed by humans and animals. Leading AI textbooks define the field as the study of "intelligent agents": any device that perceives its environment and takes actions that maximize its chance of successfully achieving its goals. Colloquially, the term "artificial intelligence" is often used to describe machines that mimic "cognitive" functions that humans associate with the human mind, such as "learning" and "problem solving". As machines become increasingly capable, tasks considered to require "intelligence" are often removed from the definition of AI, a phenomenon known as the AI effect. A quip in Tesler's Theorem says "AI is whatever hasn't been done yet." For instance, optical character recognition is frequently excluded from things considered to be AI, having become a routine technology.`,
+
+            paraphrased: `Machine intelligence, commonly known as AI, refers to the capability exhibited by computer systems, which differs from the organic intelligence shown by people and other living creatures. Prominent academic texts in this domain characterize it as research into "smart systems": any mechanism that observes its surroundings and performs activities to optimize the likelihood of accomplishing its objectives successfully. In everyday language, "machine intelligence" often describes systems that replicate "mental" abilities that people connect with human cognition, including "acquiring knowledge" and "resolving issues". As technology advances, activities previously thought to need "intelligence" are frequently excluded from AI's scope, a trend called the AI phenomenon. According to Tesler's principle, "AI represents what remains undone." For example, text recognition technology is commonly not classified as AI anymore, as it has become standard practice.`,
+
+            plagiarized: `Artificial intelligence (AI) represents intelligence shown by machines, unlike the natural intelligence exhibited by humans and animals. Top AI academic books define this area as research of "intelligent agents": any system that observes its environment and performs actions that maximize its probability of successfully reaching its goals. In common usage, "artificial intelligence" frequently describes machines that copy "cognitive" abilities that humans link with the human brain, such as "learning" and "problem solving". As machines grow more advanced, tasks thought to require "intelligence" are often excluded from AI's definition, a phenomenon called the AI effect. Tesler's Theorem states "AI is whatever hasn't been accomplished yet." For example, optical character recognition is often not included in AI categories, becoming standard technology.`,
+
+            different: `Climate change refers to long-term shifts in global or regional climate patterns. Since the mid-20th century, scientists have observed unprecedented changes primarily attributed to increased levels of greenhouse gases produced by human activities. The burning of fossil fuels, deforestation, and industrial processes have significantly elevated atmospheric concentrations of carbon dioxide, methane, and other greenhouse gases. These changes have led to rising global temperatures, melting ice caps, rising sea levels, and more frequent extreme weather events. The scientific consensus strongly supports the reality of human-caused climate change, with over 97% of actively publishing climate scientists agreeing on this conclusion. Addressing climate change requires coordinated global action to reduce greenhouse gas emissions and transition to sustainable energy sources.`
+        };
+
+        // Load sample text
+        function loadSample(type) {
+            const text1 = document.getElementById('text1');
+            const text2 = document.getElementById('text2');
+
+            switch (type) {
+                case 'original':
+                    text1.value = sampleTexts.original;
+                    text2.value = '';
+                    break;
+                case 'paraphrased':
+                    text1.value = sampleTexts.original;
+                    text2.value = sampleTexts.paraphrased;
+                    break;
+                case 'plagiarized':
+                    text1.value = sampleTexts.original;
+                    text2.value = sampleTexts.plagiarized;
+                    break;
+                case 'different':
+                    text1.value = sampleTexts.original;
+                    text2.value = sampleTexts.different;
+                    break;
+            }
+        }
+
+        // Analyze plagiarism
+        async function analyzePlagiarismDemo() {
+            const text1 = document.getElementById('text1').value.trim();
+            const text2 = document.getElementById('text2').value.trim();
+
+            if (!text1 || !text2) {
+                alert('Please enter both documents to analyze.');
+                return;
+            }
+
+            // Show loading state
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            const results = document.getElementById('results');
+
+            analyzeBtn.disabled = true;
+            analyzeBtn.innerHTML = '<div class="spinner"></div> Analyzing...';
+            results.style.display = 'block';
+            results.innerHTML = '<div class="loading"><div class="spinner"></div><p>Running plagiarism analysis...</p></div>';
+
+            try {
+                // Get analysis options
+                const options = {
+                    shingleSize: parseInt(document.getElementById('shingleSize').value),
+                    minHashFunctions: parseInt(document.getElementById('minHashFunctions').value),
+                    ngramSize: parseInt(document.getElementById('ngramSize').value),
+                    windowSize: parseInt(document.getElementById('windowSize').value),
+                    suspiciousThreshold: parseFloat(document.getElementById('suspiciousThreshold').value),
+                    includePassages: true
+                };
+
+                // Run analysis
+                const analysisResults = window.analyzePlagiarism(text1, text2, options);
+
+                // Display results
+                displayResults(analysisResults);
+
+            } catch (error) {
+                console.error('Analysis error:', error);
+                results.innerHTML = `<div class="error">Error during analysis: ${error.message}</div>`;
+            } finally {
+                analyzeBtn.disabled = false;
+                analyzeBtn.innerHTML = '🔍 Analyze Plagiarism';
+            }
+        }
+
+        // Display analysis results
+        function displayResults(results) {
+            const resultsContainer = document.getElementById('results');
+
+            // Overall similarity score
+            const overallScore = results.overallSimilarity;
+            const scoreClass = overallScore > 0.7 ? 'score-high' : overallScore > 0.4 ? 'score-medium' : 'score-low';
+            const scoreText = overallScore > 0.7 ? 'High Similarity' : overallScore > 0.4 ? 'Medium Similarity' : 'Low Similarity';
+
+            const overallScoreHtml = `
+                <div class="similarity-score ${scoreClass}">
+                    ${(overallScore * 100).toFixed(1)}%
+                    <div style="font-size: 1rem; margin-top: 10px;">${scoreText}</div>
+                </div>
+            `;
+
+            // Individual algorithm results
+            const algorithmResultsHtml = Object.entries(results.algorithms).map(([algorithm, score]) => `
+                <div class="algorithm-card">
+                    <div class="algorithm-name">${algorithm.replace(/([A-Z])/g, ' $1').trim()}</div>
+                    <div class="algorithm-score">${(score * 100).toFixed(1)}%</div>
+                </div>
+            `).join('');
+
+            // Suspicious passages
+            let suspiciousPassagesHtml = '';
+            if (results.suspiciousPassages && results.suspiciousPassages.length > 0) {
+                suspiciousPassagesHtml = `
+                    <h4>🚨 Suspicious Passages (${results.suspiciousPassages.length} found)</h4>
+                    ${results.suspiciousPassages.slice(0, 5).map((passage, index) => `
+                        <div class="passage">
+                            <div class="passage-similarity">Similarity: ${(passage.similarity * 100).toFixed(1)}%</div>
+                            <div class="passage-text"><strong>Document 1:</strong> ${passage.text1}</div>
+                            <div class="passage-text"><strong>Document 2:</strong> ${passage.text2}</div>
+                        </div>
+                    `).join('')}
+                    ${results.suspiciousPassages.length > 5 ? `<p><em>... and ${results.suspiciousPassages.length - 5} more passages</em></p>` : ''}
+                `;
+            } else {
+                suspiciousPassagesHtml = '<h4>✅ No Suspicious Passages Found</h4><p>No passages exceeded the similarity threshold.</p>';
+            }
+
+            // Metadata
+            const metadataHtml = `
+                <strong>Analysis Metadata:</strong><br>
+                Processing Time: ${results.metadata.processingTime.toFixed(2)}ms<br>
+                Document 1 Length: ${results.metadata.text1Length} characters<br>
+                Document 2 Length: ${results.metadata.text2Length} characters<br>
+                Analysis Timestamp: ${new Date(results.timestamp).toLocaleString()}
+            `;
+
+            // Combine all results
+            resultsContainer.innerHTML = `
+                <h3>📊 Analysis Results</h3>
+                ${overallScoreHtml}
+                <div class="algorithm-results">${algorithmResultsHtml}</div>
+                <div class="suspicious-passages">${suspiciousPassagesHtml}</div>
+                <div class="metadata">${metadataHtml}</div>
+            `;
+        }
+
+        // Initialize with sample data
+        document.addEventListener('DOMContentLoaded', function () {
+            loadSample('paraphrased');
+        });
+    </script>
+</body>
+
+</html>

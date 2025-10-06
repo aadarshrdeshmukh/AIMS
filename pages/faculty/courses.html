@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Courses - AcademicGuard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/styles.css">
+    <style>
+        :root {
+            --primary: #4a90e2;
+            --secondary: #00c6ff;
+            --accent: #50c878;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --success: #28a745;
+            --purple: #6f42c1;
+            --indigo: #6610f2;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
+            margin: 0;
+            padding: 0;
+            color: #333;
+            min-height: 100vh;
+            padding-top: 80px;
+            padding-bottom: 80px;
+        }
+        
+        /* Header Styles */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+        
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--indigo));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 10px rgba(74, 144, 226, 0.3);
+        }
+        
+        .user-details {
+            text-align: right;
+        }
+        
+        .user-name {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--dark);
+        }
+        
+        .user-role {
+            font-size: 0.85rem;
+            color: #666;
+        }
+        
+        /* Main Content Styles */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 30px;
+        }
+        
+        /* Content Area */
+        .content {
+            flex: 1;
+            padding: 30px 0;
+            overflow-y: auto;
+        }
+        
+        /* Page Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--dark);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--indigo));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(74, 144, 226, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(74, 144, 226, 0.4);
+        }
+        
+        /* Filters */
+        .filters {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+        
+        .filters-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .filters-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .filter-options {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .filter-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .filter-select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+        
+        /* Courses Grid */
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+        
+        .course-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+        
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.08);
+        }
+        
+        .course-header {
+            padding: 25px;
+            background: linear-gradient(135deg, var(--primary), var(--indigo));
+            color: white;
+        }
+        
+        .course-code {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+        
+        .course-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .course-instructor {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+        
+        .course-body {
+            padding: 25px;
+        }
+        
+        .course-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #888;
+        }
+        
+        .course-actions {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .btn-outline {
+            flex: 1;
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            border-radius: 10px;
+            padding: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline:hover {
+            background: rgba(74, 144, 226, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .btn-filled {
+            flex: 1;
+            background: linear-gradient(135deg, var(--primary), var(--indigo));
+            border: none;
+            color: white;
+            border-radius: 10px;
+            padding: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(74, 144, 226, 0.3);
+        }
+        
+        .btn-filled:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(74, 144, 226, 0.4);
+        }
+        
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            padding: 10px 20px;
+            z-index: 100;
+            display: flex;
+            gap: 15px;
+        }
+        
+        .nav-item-bottom {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            text-decoration: none;
+            color: #666;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 8px 12px;
+            border-radius: 20px;
+            min-width: 50px;
+            transition: all 0.2s ease;
+        }
+        
+        .nav-item-bottom.active {
+            color: #4a90e2;
+            background: rgba(74, 144, 226, 0.1);
+        }
+        
+        .nav-item-bottom i {
+            font-size: 1rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .content {
+                padding: 20px 15px;
+            }
+            
+            .filter-options {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .courses-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .bottom-nav {
+                gap: 5px;
+                padding: 8px 15px;
+            }
+            
+            .nav-item-bottom {
+                padding: 6px 8px;
+                min-width: 40px;
+                font-size: 0.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-title">Courses Management</div>
+        <div class="user-info">
+            <div class="user-details">
+                <div class="user-name">Prof. Michael Chen</div>
+                <div class="user-role">Computer Science Department</div>
+            </div>
+            <div class="user-avatar">MC</div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Content -->
+        <div class="content">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1 class="page-title">All Courses</h1>
+                <button class="btn-primary">Add New Course</button>
+            </div>
+            
+            <!-- Filters -->
+            <div class="filters">
+                <div class="filters-header">
+                    <div class="filters-title">Filter Courses</div>
+                </div>
+                <div class="filter-options">
+                    <div class="filter-group">
+                        <label class="filter-label">Department</label>
+                        <select class="filter-select">
+                            <option>All Departments</option>
+                            <option>Computer Science</option>
+                            <option>Psychology</option>
+                            <option>English</option>
+                            <option>Biology</option>
+                            <option>Chemistry</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Semester</label>
+                        <select class="filter-select">
+                            <option>All Semesters</option>
+                            <option>Fall 2025</option>
+                            <option>Spring 2025</option>
+                            <option>Fall 2024</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Instructor</label>
+                        <select class="filter-select">
+                            <option>All Instructors</option>
+                            <option>Prof. Michael Chen</option>
+                            <option>Dr. Emily Rodriguez</option>
+                            <option>Prof. David Wilson</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Courses Grid -->
+            <div class="courses-grid">
+                <!-- Course 1 -->
+                <div class="course-card">
+                    <div class="course-header">
+                        <div class="course-code">CS 101</div>
+                        <div class="course-title">Introduction to Programming</div>
+                        <div class="course-instructor">Prof. Michael Chen</div>
+                    </div>
+                    <div class="course-body">
+                        <div class="course-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">42</div>
+                                <div class="stat-label">Students</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">5</div>
+                                <div class="stat-label">Assignments</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">3</div>
+                                <div class="stat-label">Flagged</div>
+                            </div>
+                        </div>
+                        <div class="course-actions">
+                            <button class="btn-outline">View Details</button>
+                            <button class="btn-filled">Manage</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Course 2 -->
+                <div class="course-card">
+                    <div class="course-header">
+                        <div class="course-code">PSY 101</div>
+                        <div class="course-title">Introduction to Psychology</div>
+                        <div class="course-instructor">Dr. Emily Rodriguez</div>
+                    </div>
+                    <div class="course-body">
+                        <div class="course-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">38</div>
+                                <div class="stat-label">Students</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">4</div>
+                                <div class="stat-label">Assignments</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">7</div>
+                                <div class="stat-label">Flagged</div>
+                            </div>
+                        </div>
+                        <div class="course-actions">
+                            <button class="btn-outline">View Details</button>
+                            <button class="btn-filled">Manage</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Course 3 -->
+                <div class="course-card">
+                    <div class="course-header">
+                        <div class="course-code">ENG 201</div>
+                        <div class="course-title">English Literature</div>
+                        <div class="course-instructor">Prof. David Wilson</div>
+                    </div>
+                    <div class="course-body">
+                        <div class="course-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">35</div>
+                                <div class="stat-label">Students</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">6</div>
+                                <div class="stat-label">Assignments</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">2</div>
+                                <div class="stat-label">Flagged</div>
+                            </div>
+                        </div>
+                        <div class="course-actions">
+                            <button class="btn-outline">View Details</button>
+                            <button class="btn-filled">Manage</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Course 4 -->
+                <div class="course-card">
+                    <div class="course-header">
+                        <div class="course-code">BIO 101</div>
+                        <div class="course-title">Introduction to Biology</div>
+                        <div class="course-instructor">Dr. Sarah Johnson</div>
+                    </div>
+                    <div class="course-body">
+                        <div class="course-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">45</div>
+                                <div class="stat-label">Students</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">3</div>
+                                <div class="stat-label">Assignments</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">1</div>
+                                <div class="stat-label">Flagged</div>
+                            </div>
+                        </div>
+                        <div class="course-actions">
+                            <button class="btn-outline">View Details</button>
+                            <button class="btn-filled">Manage</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Course 5 -->
+                <div class="course-card">
+                    <div class="course-header">
+                        <div class="course-code">CHEM 101</div>
+                        <div class="course-title">General Chemistry</div>
+                        <div class="course-instructor">Prof. Robert Taylor</div>
+                    </div>
+                    <div class="course-body">
+                        <div class="course-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">40</div>
+                                <div class="stat-label">Students</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">4</div>
+                                <div class="stat-label">Assignments</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">0</div>
+                                <div class="stat-label">Flagged</div>
+                            </div>
+                        </div>
+                        <div class="course-actions">
+                            <button class="btn-outline">View Details</button>
+                            <button class="btn-filled">Manage</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Course 6 -->
+                <div class="course-card">
+                    <div class="course-header">
+                        <div class="course-code">CS 202</div>
+                        <div class="course-title">Data Structures</div>
+                        <div class="course-instructor">Prof. Michael Chen</div>
+                    </div>
+                    <div class="course-body">
+                        <div class="course-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">35</div>
+                                <div class="stat-label">Students</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">4</div>
+                                <div class="stat-label">Assignments</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">2</div>
+                                <div class="stat-label">Flagged</div>
+                            </div>
+                        </div>
+                        <div class="course-actions">
+                            <button class="btn-outline">View Details</button>
+                            <button class="btn-filled">Manage</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-item-bottom" data-page="dashboard">
+            <span>Dashboard</span>
+        </a>
+        <a href="courses.html" class="nav-item-bottom active" data-page="courses">
+            <span>Courses</span>
+        </a>
+        <a href="assignments.html" class="nav-item-bottom" data-page="assignments">
+            <span>Assignments</span>
+        </a>
+        <a href="flags.html" class="nav-item-bottom" data-page="flags">
+            <span>Flags</span>
+        </a>
+        <a href="messages.html" class="nav-item-bottom" data-page="messages">
+            <span>Messages</span>
+        </a>
+    </nav>
+
+    <!-- Scripts -->
+    <script src="../../firebase-config.js"></script>
+    <script src="../../auth-utils.js"></script>
+    <script src="../../dashboard-auth.js"></script>
+    <script src="../../firestore-database.js"></script>
+    <script src="../../firestore-queries.js"></script>
+    <script src="../../setup-admin-dashboard-data.js"></script>
+    <script src="../../setup-faculty-dashboard-data.js"></script>
+    <script src="../../faculty-pages-data.js"></script>
+    <script src="../../setup-complete-faculty-dashboard.js"></script>
+
+    <script>
+        // Faculty Courses Page Dynamic Data Management
+        let coursesData = null;
+        let filteredCourses = [];
+        let isLoading = false;
+
+        // Initialize courses page when DOM loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeFacultyCourses();
+            setupEventListeners();
+        });
+
+        async function initializeFacultyCourses() {
+            if (isLoading) return;
+            isLoading = true;
+
+            try {
+                showLoadingState();
+                
+                // Wait for faculty data system to be ready
+                await waitForFacultyDataSystem();
+                
+                // Load courses data
+                coursesData = await window.getFacultyCoursesData();
+                
+                // Update UI with real data
+                updateCoursesUI(coursesData);
+                
+                // Setup filters
+                setupFilters(coursesData);
+                
+                console.log('Faculty courses page initialized with real data');
+            } catch (error) {
+                console.error('Error initializing faculty courses:', error);
+                showErrorState();
+            } finally {
+                isLoading = false;
+            }
+        }
+
+        function waitForFacultyDataSystem() {
+            return new Promise((resolve) => {
+                const checkSystem = () => {
+                    if (window.facultyPagesData && window.getFacultyCoursesData) {
+                        resolve();
+                    } else {
+                        setTimeout(checkSystem, 100);
+                    }
+                };
+                checkSystem();
+            });
+        }
+
+        function showLoadingState() {
+            const coursesGrid = document.querySelector('.courses-grid');
+            if (coursesGrid) {
+                coursesGrid.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+                        <div style="font-size: 1.2rem; color: #666;">Loading courses...</div>
+                    </div>
+                `;
+            }
+        }
+
+        function updateCoursesUI(data) {
+            if (!data || !data.courses) {
+                showNoCoursesState();
+                return;
+            }
+
+            filteredCourses = data.courses;
+            renderCourses(filteredCourses);
+            updatePageStats(data);
+        }
+
+        function renderCourses(courses) {
+            const coursesGrid = document.querySelector('.courses-grid');
+            if (!coursesGrid) return;
+
+            if (courses.length === 0) {
+                coursesGrid.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+                        <div style="font-size: 1.2rem; color: #666; margin-bottom: 10px;">No courses found</div>
+                        <div style="color: #999;">Try adjusting your filters or add a new course.</div>
+                    </div>
+                `;
+                return;
+            }
+
+            coursesGrid.innerHTML = courses.map(course => createCourseCard(course)).join('');
+        }
+
+        function createCourseCard(course) {
+            const instructorName = course.instructorName || 'Unknown Instructor';
+            const studentsCount = course.studentsCount || 0;
+            const assignmentsCount = course.assignmentsCount || 0;
+            const flagsCount = course.flagsCount || 0;
+            const maxStudents = course.maxStudents || 0;
+            const enrollmentPercentage = maxStudents > 0 ? Math.round((studentsCount / maxStudents) * 100) : 0;
+
+            return `
+                <div class="course-card" data-course-id="${course.id}">
+                    <div class="course-header">
+                        <div class="course-code">${course.code || 'N/A'}</div>
+                        <div class="course-title">${course.name || 'Untitled Course'}</div>
+                        <div class="course-instructor">${instructorName}</div>
+                    </div>
+                    <div class="course-body">
+                        <div style="margin-bottom: 15px; padding: 10px; background: #f8f9fa; border-radius: 8px;">
+                            <div style="font-size: 0.9rem; color: #666; margin-bottom: 5px;">
+                                ${course.department || 'Unknown Department'} • ${course.semester || 'Unknown'} ${course.year || ''}
+                            </div>
+                            <div style="font-size: 0.85rem; color: #888;">
+                                ${course.description || 'No description available'}
+                            </div>
+                        </div>
+                        <div class="course-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">${studentsCount}/${maxStudents}</div>
+                                <div class="stat-label">Students</div>
+                                <div style="font-size: 0.75rem; color: ${enrollmentPercentage > 90 ? '#dc3545' : enrollmentPercentage > 70 ? '#ffc107' : '#28a745'};">
+                                    ${enrollmentPercentage}% full
+                                </div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">${assignmentsCount}</div>
+                                <div class="stat-label">Assignments</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" style="color: ${flagsCount > 0 ? '#dc3545' : '#28a745'}">${flagsCount}</div>
+                                <div class="stat-label">Flagged</div>
+                            </div>
+                        </div>
+                        <div class="course-actions">
+                            <button class="btn-outline" onclick="viewCourseDetails('${course.id}')">
+                                View Details
+                            </button>
+                            <button class="btn-filled" onclick="manageCourse('${course.id}')">
+                                Manage
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function setupFilters(data) {
+            if (!data.courses) return;
+
+            // Get unique departments
+            const departments = [...new Set(data.courses.map(c => c.department))].filter(Boolean);
+            
+            // Get unique semesters with years
+            const semesters = [...new Set(data.courses.map(c => {
+                const semester = c.semester || '';
+                const year = c.year || '';
+                return semester && year ? `${semester} ${year}` : semester || year || '';
+            }))].filter(Boolean);
+            
+            // Get unique instructors
+            const instructors = [...new Set(data.courses.map(c => c.instructorName))].filter(Boolean);
+
+            // Update department filter
+            const departmentFilter = document.querySelector('.filter-group:nth-child(1) .filter-select');
+            if (departmentFilter) {
+                departmentFilter.innerHTML = '<option value="">All Departments</option>';
+                departments.forEach(dept => {
+                    const option = document.createElement('option');
+                    option.value = dept;
+                    option.textContent = dept;
+                    departmentFilter.appendChild(option);
+                });
+            }
+
+            // Update semester filter
+            const semesterFilter = document.querySelector('.filter-group:nth-child(2) .filter-select');
+            if (semesterFilter) {
+                semesterFilter.innerHTML = '<option value="">All Semesters</option>';
+                semesters.forEach(semester => {
+                    const option = document.createElement('option');
+                    option.value = semester;
+                    option.textContent = semester;
+                    semesterFilter.appendChild(option);
+                });
+            }
+
+            // Update instructor filter
+            const instructorFilter = document.querySelector('.filter-group:nth-child(3) .filter-select');
+            if (instructorFilter) {
+                instructorFilter.innerHTML = '<option value="">All Instructors</option>';
+                instructors.forEach(instructor => {
+                    const option = document.createElement('option');
+                    option.value = instructor;
+                    option.textContent = instructor;
+                    instructorFilter.appendChild(option);
+                });
+            }
+        }
+
+        function setupEventListeners() {
+            // Filter functionality
+            const filterSelects = document.querySelectorAll('.filter-select');
+            filterSelects.forEach(select => {
+                select.addEventListener('change', applyFilters);
+            });
+
+            // Add new course button
+            const addBtn = document.querySelector('.btn-primary');
+            if (addBtn) {
+                addBtn.addEventListener('click', () => {
+                    window.location.href = 'courses.html?action=create';
+                });
+            }
+        }
+
+        function applyFilters() {
+            if (!coursesData || !coursesData.courses) return;
+
+            const departmentFilter = document.querySelector('.filter-group:nth-child(1) .filter-select')?.value || '';
+            const semesterFilter = document.querySelector('.filter-group:nth-child(2) .filter-select')?.value || '';
+            const instructorFilter = document.querySelector('.filter-group:nth-child(3) .filter-select')?.value || '';
+
+            filteredCourses = coursesData.courses.filter(course => {
+                const matchesDepartment = !departmentFilter || course.department === departmentFilter;
+                
+                // Match semester with year combination
+                const courseSemesterYear = course.semester && course.year ? 
+                    `${course.semester} ${course.year}` : 
+                    course.semester || course.year || '';
+                const matchesSemester = !semesterFilter || courseSemesterYear === semesterFilter;
+                
+                const matchesInstructor = !instructorFilter || course.instructorName === instructorFilter;
+
+                return matchesDepartment && matchesSemester && matchesInstructor;
+            });
+
+            renderCourses(filteredCourses);
+        }
+
+        function updatePageStats(data) {
+            // Update page title with course count
+            const pageTitle = document.querySelector('.page-title');
+            if (pageTitle && data.courseStats) {
+                pageTitle.textContent = `All Courses (${data.courseStats.totalCourses || 0})`;
+            }
+        }
+
+        function showNoCoursesState() {
+            const coursesGrid = document.querySelector('.courses-grid');
+            if (coursesGrid) {
+                coursesGrid.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 60px 20px;">
+                        <div style="font-size: 3rem; margin-bottom: 20px;">📚</div>
+                        <div style="font-size: 1.3rem; color: #666; margin-bottom: 10px;">No courses yet</div>
+                        <div style="color: #999; margin-bottom: 30px;">Add your first course to get started.</div>
+                        <button class="btn-primary" onclick="window.location.href='courses.html?action=create'">
+                            Add Course
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        function showErrorState() {
+            const coursesGrid = document.querySelector('.courses-grid');
+            if (coursesGrid) {
+                coursesGrid.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+                        <div style="font-size: 1.2rem; color: #dc3545; margin-bottom: 10px;">Error loading courses</div>
+                        <div style="color: #999; margin-bottom: 20px;">Please refresh the page or try again later.</div>
+                        <button class="btn-outline" onclick="location.reload()">Refresh Page</button>
+                    </div>
+                `;
+            }
+        }
+
+        // Course actions
+        function viewCourseDetails(courseId) {
+            console.log('View course details:', courseId);
+            // Navigate to course details page
+            window.location.href = `course-details.html?id=${courseId}`;
+        }
+
+        function manageCourse(courseId) {
+            console.log('Manage course:', courseId);
+            // Navigate to course management page
+            window.location.href = `course-manage.html?id=${courseId}`;
+        }
+
+        // Auto-refresh courses data every 5 minutes
+        setInterval(() => {
+            if (!isLoading) {
+                initializeFacultyCourses();
+            }
+        }, 5 * 60 * 1000);
+
+        // Refresh data when page becomes visible again
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && !isLoading) {
+                initializeFacultyCourses();
+            }
+        });
+    </script>
+</body>
+</html>

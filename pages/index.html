@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AcademicGuard - Academic Integrity Platform</title>
+    <!-- Google Fonts: Inter (modern, clean) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/styles.css">
+    <style>
+        /* Enhanced button styles */
+        .btn {
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 1rem;
+            border-radius: 32px;
+            padding: 12px 32px;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.18s, background 0.18s, color 0.18s, box-shadow 0.18s;
+            outline: none;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .btn:hover::before {
+            transform: translateX(100%);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: #fff;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 12px 0 rgba(0,0,0,0.04);
+        }
+        
+        .btn-outline:hover {
+            background: #fff;
+            color: #4a90e2;
+            transform: scale(1.07);
+            box-shadow: 0 4px 24px 0 rgba(74,144,226,0.18);
+        }
+        
+        .btn-primary {
+            background: #fff;
+            color: #4a90e2;
+            border: none;
+            box-shadow: 0 2px 12px 0 rgba(0,0,0,0.04);
+        }
+        
+        .btn-primary:hover {
+            background: #50c878;
+            color: #fff;
+            transform: scale(1.07);
+            box-shadow: 0 4px 24px 0 rgba(74,144,226,0.18);
+        }
+        
+        /* Enhanced FAQ section */
+        .faq-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #18181b;
+            cursor: pointer;
+            transition: background 0.15s;
+            border-radius: 0.8rem;
+            padding: 0.7rem 0.5rem;
+            position: relative;
+        }
+        
+        .faq-item:hover {
+            background: #ececff;
+        }
+        
+        .faq-question-toggle {
+            background: #fff;
+            border: 1.5px solid #ececff;
+            border-radius: 50%;
+            width: 2rem;
+            height: 2rem;
+            font-size: 1.3rem;
+            color: #4a90e2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 0.5rem;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+            flex-shrink: 0;
+        }
+        
+        .faq-question-toggle:hover {
+            background: #50c878;
+            color: #fff;
+        }
+        
+        .faq-answer {
+            display: none;
+            padding: 1rem 0 1rem 3rem;
+            color: #666;
+            font-weight: 500;
+            border-top: 1px solid #eee;
+            margin-top: 0.5rem;
+        }
+        
+        .faq-item.active .faq-answer {
+            display: block;
+        }
+        
+        .faq-item.active .faq-question-toggle {
+            transform: rotate(45deg);
+            background: #50c878;
+            color: #fff;
+        }
+        
+        /* Enhanced services section */
+        .service-card {
+            background: #fff;
+            border-radius: 1.5rem;
+            padding: 2.5rem 2.5rem 2.2rem 2.5rem;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeInCard 1.2s cubic-bezier(.6,1.5,.6,1) both;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(74, 144, 226, 0.1), rgba(80, 200, 120, 0.1));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .service-card:hover::before {
+            opacity: 1;
+        }
+        
+        .service-card:nth-child(2) {
+            background: #e8f5e9;
+        }
+        
+        .service-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        
+        .service-icon {
+            margin-bottom: 1.5rem;
+            width: 56px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .service-icon svg {
+            width: 56px;
+            height: 56px;
+            background: #fff;
+            border-radius: 1rem;
+            border: 2px solid #4a90e2;
+            box-sizing: border-box;
+            padding: 8px;
+            transition: transform 0.2s;
+        }
+        
+        .service-card:hover .service-icon svg {
+            animation: wiggle 0.4s ease;
+        }
+        
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg);}
+            50% { transform: rotate(5deg);}
+        }
+        
+        .service-title {
+            font-family: 'Inter', Arial, sans-serif;
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #111;
+            text-align: center;
+            margin-bottom: 2.2rem;
+            line-height: 1.13;
+        }
+        
+        .service-desc {
+            color: #666;
+            font-size: 1.1rem;
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        /* Enhanced testimonial section */
+        .testimonial-card {
+            background: #f7f7ff;
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 24px rgba(74,144,226,0.08);
+            padding: 2rem 1.5rem 1.5rem 1.5rem;
+            color: #18181b;
+            max-width: 340px;
+            min-width: 270px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.1rem;
+            align-items: flex-start;
+            border: 1.5px solid #ececff;
+            position: relative;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .testimonial-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(74,144,226,0.15);
+        }
+        
+        .testimonial-card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+        
+        .testimonial-card-handle {
+            color: #4a90e2;
+            font-weight: 500;
+            margin-left: 0.3rem;
+        }
+        
+        .testimonial-card-verified {
+            color: #00c6ff;
+            font-size: 1.1rem;
+            margin-left: 0.2rem;
+        }
+        
+        .testimonial-card-close {
+            color: #bbb;
+            font-size: 1.1rem;
+            margin-left: auto;
+            cursor: pointer;
+        }
+        
+        .testimonial-card-title {
+            color: #888;
+            font-size: 0.98rem;
+            font-weight: 500;
+            margin-left: 0.5rem;
+        }
+        
+        .testimonial-card-body {
+            font-size: 1.05rem;
+            color: #222;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+        
+        /* Enhanced FAQ form */
+        .faq-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.1rem;
+            margin-bottom: 2.5rem;
+        }
+        
+        .faq-form label {
+            font-weight: 600;
+            font-size: 1.05rem;
+            color: #222;
+        }
+        
+        .faq-form textarea {
+            min-height: 90px;
+            border-radius: 1rem;
+            border: 1.5px solid #ececff;
+            padding: 1rem;
+            font-size: 1.05rem;
+            font-family: inherit;
+            resize: vertical;
+            background: #f7f7ff;
+            color: #18181b;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        .faq-form textarea:focus {
+            outline: none;
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+        }
+        
+        .faq-form input[type="email"] {
+            border-radius: 1rem;
+            border: 1.5px solid #ececff;
+            padding: 0.8rem 1rem;
+            font-size: 1.05rem;
+            font-family: inherit;
+            background: #f7f7ff;
+            color: #18181b;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        .faq-form input[type="email"]:focus {
+            outline: none;
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+        }
+        
+        .btn-faq-submit {
+            background: #18181b;
+            color: #fff;
+            border: none;
+            border-radius: 2rem;
+            padding: 0.9rem 2.2rem;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+            cursor: pointer;
+            transition: background 0.18s, color 0.18s, transform 0.18s;
+            align-self: flex-start;
+        }
+        
+        .btn-faq-submit:hover {
+            background: #50c878;
+            color: #fff;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="background-shapes">
+        <!-- Abstract shapes (SVG or divs, styled in CSS) -->
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+    <header class="main-header">
+        <div class="logo">
+            <img src="../assets/logo.svg" alt="AcademicGuard Logo">
+        </div>
+        <nav class="main-nav">
+            <a href="index.html">Home</a>
+            <a href="features.html">Features</a>
+            <a href="about.html">About</a>
+        </nav>
+        <div class="header-cta">
+            <button class="btn btn-outline" onclick="window.location.href='login.html'">Login</button>
+        </div>
+    </header>
+    <main class="hero-section">
+        <div class="hero-content">
+            <span class="wow-text">integrity</span>
+            <h1 class="hero-title">Detect & Manage<br>Academic Integrity.</h1>
+            <p class="hero-subtext">Advanced platform for institutions to detect plagiarism,<br>contract cheating, and suspicious exam behavior.</p>
+            <button class="btn btn-primary" onclick="window.location.href='login.html'">Get Started</button>
+        </div>
+        <div class="hero-illustration">
+            <!-- Decorative SVG background -->
+            <svg class="hero-bg-svg" width="380" height="180" viewBox="0 0 380 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="190" cy="90" rx="170" ry="60" fill="url(#heroBgGradient)" opacity="0.35"/>
+                <defs>
+                    <radialGradient id="heroBgGradient" cx="50%" cy="50%" r="80%">
+                        <stop offset="0%" stop-color="#4a90e2"/>
+                        <stop offset="0.7" stop-color="#00c6ff"/>
+                        <stop offset="1" stop-color="#50c878"/>
+                    </radialGradient>
+                </defs>
+            </svg>
+            <img src="../assets/illustration.svg" alt="Academic Integrity Illustration">
+        </div>
+    </main>
+
+    <!-- Section 2: Idea Realization Pitch -->
+    <section class="idea-pitch-section">
+        <div class="clouds-decoration">
+            <!-- Cloud SVGs with gradients -->
+            <svg class="cloud cloud-1" width="220" height="60" viewBox="0 0 220 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M30 50 Q40 30 70 40 Q90 10 120 30 Q150 10 180 40 Q200 30 210 50 Q220 60 0 60 Q10 50 30 50Z" fill="url(#cloudGradient1)"/>
+                <defs>
+                    <linearGradient id="cloudGradient1" x1="0" y1="0" x2="220" y2="60" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#fff"/>
+                        <stop offset="1" stop-color="#4a90e2"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+            <svg class="cloud cloud-2" width="180" height="50" viewBox="0 0 180 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M20 40 Q30 20 60 30 Q80 5 110 20 Q140 5 160 30 Q170 20 180 40 Q180 50 0 50 Q10 40 20 40Z" fill="url(#cloudGradient2)"/>
+                <defs>
+                    <linearGradient id="cloudGradient2" x1="0" y1="0" x2="180" y2="50" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#fff"/>
+                        <stop offset="1" stop-color="#50c878"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+        <div class="idea-pitch-content">
+            <span class="idea-pitch-wow">detect</span>
+            <h2 class="idea-pitch-title">Want to ensure<br>academic integrity?</h2>
+            <p class="idea-pitch-subtext">You need a platform that can understand and detect integrity violations automatically.</p>
+        </div>
+    </section>
+
+    <!-- Section 3: Brain on Pedestal + Ticker Strip -->
+    <section class="brain-section">
+        <div class="brain-visual-container">
+            <div class="cosmic-arch-bg">
+                <!-- Arch gradient and stars -->
+                 <svg xmlns="http://www.w3.org/2000/svg" id="Layer_1" data-name="Layer 1" viewBox="0 0 1534 998"><defs><style>.cls-1{fill:#50c878}.cls-1,.cls-2,.cls-3,.cls-4,.cls-6{stroke-width:0}.cls-2{fill:#00c6ff}.cls-3{fill:none}.cls-4{fill:#4a90e2}.cls-6{fill:#fff}</style></defs><path fill="#4a90e2" stroke-width="0" d="m1037.17 553.55-131.81-37.11 49.76 86.61-51.5-44.99 14.84 76.48-76.82-91.1-46.27 119.23L767 621.05 645.23 804.4l64.59-170.98-89.03 57.37 61.98-105.74-61.23 12.62 28.93-44.12-125.71 4.51 102.14-58.82-42.77-8.84 43.64-40.33-130.94-11.25 116.1-41.62-82.05-115.87 181.57 40.5v-75.37l42.56 54 6.32-46.12 31.42 64.12 41.03-112.49 9.6 52.87 64.59-65.24-10.47 32.62 42.78-25.88-42.78 54 109.12-14.62-109.12 62.99 62.42 20.25-77.25 51.74 154.5 13.5-114.35 42.75 34.04 25.87-42.77 5.63 123.08 91.1z"/><path d="m973.3 646.99-.01-.01h.01m-438.6.11-.07.12m72.82 101.11c-.36.15-3.43 1.48-8.06 2.74 2.67-.91 5.36-1.82 8.06-2.74z" class="cls-3"/><path d="m546.5 267.26-25.45-31.6-9.12 18.72-57.09-101.31 59.19 67.23 5.7-14.03 26.77 60.99z" class="cls-1"/><path d="m147.66 731 29.19-24.04-151.99-24.05 39.5-39.49 160.57 54.09-21.46 17.18 155.41 28.33L147.66 731zm338.19-360.23C393.68 327.78 383.21 222.4 383.21 222.4c-16.19 15.25-13.45 41.87-13.45 41.87-74.94-135.24-50.55-227.23-50.55-227.23L421.07.39c-47.24 140.1-20.77 190.45-20.77 190.45 3.35-23.63 24.64-27.67 24.64-27.67-19.38 126.22 60.91 207.6 60.91 207.6z" class="cls-4"/><path d="M405.31 373.44C157.28 240.02 107 64.35 107 64.35l133.98-61.4c-20.87 198.28 162.98 369.23 164.34 370.49z" class="cls-2"/><path d="M435.34 457.79s-129.23-43.11-191.23-168.07c0 0-17.87 17.17-8.69 47.76 0 0-111.13-38.09-148.31-202.21 0 0-74.38 89.23-66.68 242.1 0 0 66.21 121.46 203.88 111.76 0 0-28.94-13.45-33.7-44.91 0 0 106.24 69.72 244.72 13.58z" class="cls-1"/><path d="M454.84 717.27C130.4 672.38-84.89 520.82 33.28 486.01c108.13-31.84 142.23 60.77 142.23 60.77 77.26-.77 80.79 71.32 80.79 71.32s42.42-20.98 87.87 34.85c43.32 53.22 104.99 63.47 110.67 64.32zm98.05 33.79c-408.5 138.23-528.03 69.16-528.03 69.16s39.79.62 63.63-22.89c20.03-19.75 39.13-1.72 39.13-1.72 3.48-12.1 15.49-29.47 38.38-33.66 27.67-5.07 42.45 17.83 42.45 17.83 14.48-15.27 36.27-12.67 51.39.04 26 21.86 56.36 35.21 91.01 28.81 50.16-9.26 55.96-54.91 77.06-62.23 21.11-7.31 31.2 9.72 31.2 9.72s1.74-9.59 12.73-10.9c12.38-1.48 16.49 9.19 16.49 9.19 4.84-7.74 13.14-12.7 31.21-4.32 11.53 5.35 24.97 3.24 33.35.95zm42.95 45.02c-81.64 62.04-333.41 201.53-333.41 201.53 15.89-18.33 12.35-30.02 19.85-46.04 6.04-12.9 22.91-8.36 22.91-8.36s-8.31-22.87 6.54-34.79c19.74-15.86 33.78.23 33.78.23s-9.18-40.14 29.08-62.69c38.25-22.56 67.65 3.56 67.65 3.56s1.63-23.6 25.24-33.25c23.61-9.65 39.9 6.96 39.9 6.96s-2.33-14.75 16.55-23.4c18.88-8.64 29.83 4.65 29.83 4.65 3.26-12.22 10.07-10.71 21.96-7.02 11.62 3.6 19.74-1.16 20.11-1.38z" class="cls-6"/><path d="M1047.74 378.12s164.71-156.96 146.09-339.13l119.09 56.2s-44.68 160.8-265.18 282.93z" class="cls-2"/><path fill="#50c878" stroke-width="0" d="m1129.4 210.16-78.67 93.24-6.31-17.97-32.05 26.71 40.31-59.73v21.37l76.72-63.62z"/><path d="m1133.46 79.46-45.09 61.57-.05-16.51-44.36 64.11-1.27-21.58-55.24 72.27 51.43-106.54 2.54 19.67 50.78-84.42v24.12l37.2-59.02 4.06 46.33z" class="cls-1"/><path d="m1343.91 742.51 27.12 26.36-211.51-5.4 157.22-15.45-19.97-18.88 164.47-40.7 36.12 42.61-153.45 11.46z" class="cls-4"/><path d="m1191.75 265.71-.01.01" class="cls-3"/><path d="M1437.31 158.97s-93.72 159.6-334.2 235.11c1.57-.78 203.64-101.19 268.69-313.86l65.52 78.75z" class="cls-1"/><path d="M1466.52 320.11s-47.28 61.06-110.93 61.26c0 0 9.51-5.12 11.46-17.36 0 0-46.59 37.42-108.62 17.53 0 0 57.74-25.02 75.95-82.42 0 0 7.76 11.51 5.77 20.73 0 0 86.89-57.33 95.35-132.87 0 0 38.28 62.42 31.02 133.13z" class="cls-4"/><path d="M1481.54 340.22s-2.66 90.36-23.24 130.39c0 0-63.1 60.87-173.01 49.16 0 0 26.64-17.13 33.46-33.11-.73.51-61.19 43.02-176.9 18.45 0 0 174.48-9.03 237.73-104.69 0 0 8.4 31.36-6.84 49.55 0 0 79.87-34.33 108.79-109.75z" class="cls-1"/><path d="M1533.5 947.82s-389.03-92.01-520.48-140.7c.77.2 13.31 3.35 28-3.61 15.16-7.19 24.02-10.63 32.32 2.25 0 0 10.87-17.73 39.47-12.87 28.6 4.86 30.04 22.02 30.04 22.02s17.14-22.83 52.55-18.05c35.4 4.78 45.04 30.85 45.04 30.85s32.14-36.85 91.69-21.34c59.54 15.5 59.54 62.92 59.54 62.92s14.21-21.67 46.26-8.93c24.1 9.58 19.87 37.37 19.87 37.37s21.72-9.42 34.05 3.51c15.3 16.06 14.11 30.09 41.65 46.59zm-4.55-367.12c-17.91 29.53-72.86 65.1-153.53 96.38-82.84 32.12-192.81 59.69-317.6 71.51 5.9-.62 69.96-8.46 116.98-61.34 49.33-55.47 92.16-31.99 92.16-31.99s6.72-72.88 84.57-69.94c11.16-38.87 46.97-67.31 89.43-67.31 7.52 0 14.82.89 21.82 2.58h.01c30.95 7.44 55.88 30.36 66.14 60.11z" class="cls-6"/><path d="M1010.88 748.64c.06 0 .12-.01.17-.02h.07c.07 0 .13-.01.2-.02" class="cls-3"/></svg>
+
+                        <radialGradient id="archGradient" cx="50%" cy="30%" r="80%">
+                            <stop offset="0%" stop-color="#e0c3fc"/>
+                            <stop offset="60%" stop-color="#8ec5fc"/>
+                            <stop offset="100%" stop-color="#6a82fb"/>
+                        </radialGradient>
+                    </defs>
+                    <path d="M0,500 Q0,0 200,0 Q400,0 400,500 Z" fill="url(#archGradient)"/>
+                </svg>
+                <div class="star-particles">
+                    <div class="star star-1"></div>
+                    <div class="star star-2"></div>
+                    <div class="star star-3"></div>
+                    <div class="star star-4"></div>
+                </div>
+            </div>
+            <div class="brain-pedestal-visual">
+                <!-- Brain SVG Placeholder -->
+                <svg class="brain-svg" width="120" height="90" viewBox="0 0 120 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="60" cy="45" rx="50" ry="35" fill="#4a90e2" stroke="#00c6ff" stroke-width="4"/>
+                    <path d="M40 45 Q50 30 60 45 Q70 60 80 45" stroke="#00c6ff" stroke-width="3" fill="none"/>
+                </svg>
+                <!-- Light beam -->
+                <div class="light-beam"></div>
+                <!-- Pedestal -->
+                <div class="pedestal"></div>
+            </div>
+        </div>
+        <div class="ticker-strip">
+            <div class="ticker-content">
+                <span class="ticker-text">ENSURE ACADEMIC INTEGRITY</span>
+                <svg class="ticker-icon" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="16,2 30,12 24,30 8,30 2,12" fill="url(#crystalGradient)"/>
+                    <defs>
+                        <linearGradient id="crystalGradient" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#4a90e2"/>
+                            <stop offset="0.5" stop-color="#00c6ff"/>
+                            <stop offset="1" stop-color="#50c878"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span class="ticker-text">ENSURE ACADEMIC INTEGRITY</span>
+                <svg class="ticker-icon" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="16,2 30,12 24,30 8,30 2,12" fill="url(#crystalGradient)"/>
+                </svg>
+                <span class="ticker-text">ENSURE ACADEMIC INTEGRITY</span>
+                <svg class="ticker-icon" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="16,2 30,12 24,30 8,30 2,12" fill="url(#crystalGradient)"/>
+                </svg>
+                <span class="ticker-text">ENSURE ACADEMIC INTEGRITY</span>
+                <svg class="ticker-icon" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="16,2 30,12 24,30 8,30 2,12" fill="url(#crystalGradient)"/>
+                </svg>
+                <span class="ticker-text">ENSURE ACADEMIC INTEGRITY</span>
+                <svg class="ticker-icon" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="16,2 30,12 24,30 8,30 2,12" fill="url(#crystalGradient)"/>
+                </svg>
+                <span class="ticker-text">ENSURE ACADEMIC INTEGRITY</span>
+                <svg class="ticker-icon" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="16,2 30,12 24,30 8,30 2,12" fill="url(#crystalGradient)"/>
+                </svg>
+                <!-- Repeat as needed for seamless loop -->
+            </div>
+        </div>
+    </section>
+
+    <section class="services-section">
+      <div class="services-inner">
+        <span class="services-mini-heading">features</span>
+        <h2 class="services-main-heading">
+          Advanced tools for<br>
+          academic integrity<br>
+          management.
+        </h2>
+        <div class="services-cards">
+          <article class="service-card" onclick="window.location.href='features.html'">
+            <div class="service-icon">
+              <!-- Example SVG icon -->
+              <svg width="36" height="36" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#fff"/><path d="M18 10l2 6h6l-5 4 2 6-5-4-5 4 2-6-5-4h6l2-6z" fill="#4a90e2" stroke="#222" stroke-width="1.5"/></svg>
+            </div>
+            <h3 class="service-title">Plagiarism Detection</h3>
+            <p class="service-desc">Advanced algorithms detect text similarity and source matching.</p>
+          </article>
+          <article class="service-card" onclick="window.location.href='features.html'">
+            <div class="service-icon">
+              <!-- Example SVG icon -->
+              <svg width="36" height="36" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#fff"/><path d="M18 10v16m0-16l-4 8h8l-4-8z" stroke="#4a90e2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3 class="service-title">Contract Cheating Analysis</h3>
+            <p class="service-desc">Identify writing style inconsistencies and suspicious patterns.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonial Section -->
+    <section class="testimonial-section">
+      <div class="testimonial-header">
+        <div class="testimonial-quote-icon">&#8220;</div>
+        <h2 class="testimonial-title">AcademicGuard has transformed how we handle integrity violations."</h2>
+        <p class="testimonial-subquote">"The platform's automated detection and review workflow has saved our faculty countless hours while improving detection accuracy."</p>
+        <div class="testimonial-main-author">
+          <img class="testimonial-avatar" src="../assets/profile1.png" alt="Dr. Sarah Johnson">
+          <div>
+            <div class="testimonial-author-name">Dr. Sarah Johnson</div>
+            <div class="testimonial-author-title">Dean of Academic Affairs, University of Excellence</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-cards">
+        <div class="testimonial-card" onclick="alert('Viewing Prof. Michael Chen\'s full testimonial')">
+          <img class="testimonial-avatar" src="../assets/profile2.png" alt="Prof. Michael Chen">
+          <div class="testimonial-card-content">
+            <div class="testimonial-card-header">
+              <span class="testimonial-card-name">Prof. Michael Chen</span>
+              <span class="testimonial-card-title">Computer Science Department</span>
+            </div>
+            <div class="testimonial-card-body">
+              "The side-by-side comparison and highlighting features make it easy to review flagged submissions. The AI explanations help me understand why something was flagged."
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card" onclick="alert('Viewing Dr. Emily Rodriguez\'s full testimonial')">
+          <img class="testimonial-avatar" src="../assets/profile1.png" alt="Dr. Emily Rodriguez">
+          <div class="testimonial-card-content">
+            <div class="testimonial-card-header">
+              <span class="testimonial-card-name">Dr. Emily Rodriguez</span>
+              <span class="testimonial-card-title">English Department</span>
+            </div>
+            <div class="testimonial-card-body">
+              "As an administrator, I appreciate the dashboard overview and reporting capabilities. The audit trail is invaluable for compliance purposes."
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card" onclick="alert('Viewing Alex Thompson\'s full testimonial')">
+          <img class="testimonial-avatar" src="../assets/profile2.png" alt="Alex Thompson">
+          <div class="testimonial-card-content">
+            <div class="testimonial-card-header">
+              <span class="testimonial-card-name">Alex Thompson</span>
+              <span class="testimonial-card-title">Student</span>
+            </div>
+            <div class="testimonial-card-body">
+              "The transparency in the appeal process is great. I can see exactly what was flagged and why, which helps me learn and avoid similar issues in the future."
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="faq-section">
+      <div class="faq-inner">
+        <div class="faq-left">
+          <span class="faq-questions-label">questions</span>
+          <h2 class="faq-title">What else would you like to know?</h2>
+          <form class="faq-form" id="faqForm">
+            <label for="faq-question">What's your question?</label>
+            <textarea id="faq-question" name="faq-question" placeholder="Ex. How does the plagiarism detection work?"></textarea>
+            <label for="faq-email">Where can I send a reply?</label>
+            <input id="faq-email" name="faq-email" type="email" placeholder="name@email.com">
+            <button type="submit" class="btn btn-faq-submit">Submit</button>
+          </form>
+        </div>
+        <div class="faq-right">
+          <div class="faq-illustration">
+            <img src="../assets/illustration.svg" alt="FAQ Illustration">
+          </div>
+          <div class="faq-list">
+            <div class="faq-item" onclick="toggleFAQ(this)">
+                <button class="faq-question-toggle">+</button>
+                <span>Who can use AcademicGuard?</span>
+                <div class="faq-answer">
+                    AcademicGuard is designed for educational institutions including universities, colleges, and high schools. It can be used by administrators, faculty members, and students.
+                </div>
+            </div>
+            <div class="faq-item" onclick="toggleFAQ(this)">
+                <button class="faq-question-toggle">+</button>
+                <span>What types of integrity violations can it detect?</span>
+                <div class="faq-answer">
+                    Our platform detects various types of academic integrity violations including plagiarism, contract cheating, unauthorized collaboration, and exam cheating through our proctoring solutions.
+                </div>
+            </div>
+            <div class="faq-item" onclick="toggleFAQ(this)">
+                <button class="faq-question-toggle">+</button>
+                <span>How does the appeal process work?</span>
+                <div class="faq-answer">
+                    Students can file appeals directly through the platform. Faculty reviewers can then examine the case details, review evidence, and make decisions. All appeal processes are fully documented for compliance.
+                </div>
+            </div>
+            <div class="faq-item" onclick="toggleFAQ(this)">
+                <button class="faq-question-toggle">+</button>
+                <span>Is student data protected?</span>
+                <div class="faq-answer">
+                    Yes, we take data privacy seriously. All student data is encrypted both in transit and at rest. We comply with FERPA, GDPR, and other relevant privacy regulations.
+                </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-left">
+          <img src="../assets/logo.svg" alt="AcademicGuard Logo" class="footer-logo">
+          <p class="footer-headline">Ensure academic integrity today.</p>
+          <button class="btn btn-primary" onclick="window.location.href='login.html'">Get Started</button>
+        </div>
+        <div class="footer-center">
+          <div class="footer-stripes">
+            <span class="footer-stripe stripe-1"></span>
+            <span class="footer-stripe stripe-2"></span>
+            <span class="footer-stripe stripe-3"></span>
+            <span class="footer-stripe stripe-4"></span>
+          </div>
+        </div>
+        <div class="footer-right">
+          <img src="../assets/illustration.svg" alt="Academic Illustration" class="footer-hands">
+        </div>
+      </div>
+    </footer>
+
+    <script>
+        // FAQ toggle functionality
+        function toggleFAQ(element) {
+            element.classList.toggle('active');
+        }
+        
+        // FAQ form submission
+        document.getElementById('faqForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const question = document.getElementById('faq-question').value;
+            const email = document.getElementById('faq-email').value;
+            
+            if (question.trim() === '' || email.trim() === '') {
+                alert('Please fill in all fields');
+                return;
+            }
+            
+            // Email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                alert('Please enter a valid email address');
+                return;
+            }
+            
+            // In a real app, you would send this to a server
+            alert('Thank you for your question! We will get back to you soon.');
+            this.reset();
+        });
+    </script>
+</body>
+</html>

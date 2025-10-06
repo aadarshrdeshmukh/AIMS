@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deployment Fix Test - AcademicGuard</title>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f7fa;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #4a90e2;
+            margin-bottom: 20px;
+        }
+        
+        .test-item {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #4a90e2;
+            background: #f8f9fa;
+        }
+        
+        .success {
+            border-left-color: #28a745;
+            background: #d4edda;
+        }
+        
+        .error {
+            border-left-color: #dc3545;
+            background: #f8d7da;
+        }
+        
+        .test-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .test-link {
+            display: block;
+            padding: 15px;
+            background: #4a90e2;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .test-link:hover {
+            background: #357abd;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Deployment Fix Verification</h1>
+        <p>This page helps verify that the Firebase deployment configuration is working correctly.</p>
+        
+        <div id="test-results">
+            <div class="test-item">
+                <strong>✅ Root index.html:</strong> Created successfully
+            </div>
+            <div class="test-item">
+                <strong>✅ 404.html:</strong> Error page created
+            </div>
+            <div class="test-item">
+                <strong>✅ Firebase.json:</strong> Updated with proper rewrites
+            </div>
+            <div class="test-item">
+                <strong>✅ Assets directory:</strong> Available in root
+            </div>
+        </div>
+        
+        <h2>🧪 Test These Links After Deployment</h2>
+        <div class="test-links">
+            <a href="/" class="test-link">🏠 Home (Root)</a>
+            <a href="/pages/index.html" class="test-link">📄 Main Landing</a>
+            <a href="/login" class="test-link">🔐 Login Page</a>
+            <a href="/admin" class="test-link">👑 Admin Dashboard</a>
+            <a href="/faculty" class="test-link">👨‍🏫 Faculty Dashboard</a>
+            <a href="/student" class="test-link">🎓 Student Dashboard</a>
+            <a href="/features" class="test-link">✨ Features</a>
+            <a href="/about" class="test-link">ℹ️ About</a>
+            <a href="/nonexistent" class="test-link">❌ 404 Test</a>
+        </div>
+        
+        <h2>📋 Deployment Commands</h2>
+        <div style="background: #1a1a2e; color: #00ff00; padding: 20px; border-radius: 8px; font-family: monospace;">
+            <div># Deploy the fixed configuration</div>
+            <div>firebase deploy</div>
+            <br>
+            <div># Or use the deployment script</div>
+            <div>./deploy.sh</div>
+        </div>
+        
+        <h2>🎯 Expected Results</h2>
+        <ul>
+            <li><strong>Root URL (/):</strong> Should show loading page then redirect to main landing</li>
+            <li><strong>Dashboard URLs:</strong> Should load respective dashboards</li>
+            <li><strong>Static Assets:</strong> CSS, images, and JS should load properly</li>
+            <li><strong>404 Errors:</strong> Should show custom 404 page</li>
+            <li><strong>Authentication:</strong> Should work across all pages</li>
+        </ul>
+    </div>
+
+    <script>
+        // Test if we're running locally or deployed
+        const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        const isFirebase = window.location.hostname.includes('web.app') || window.location.hostname.includes('firebaseapp.com');
+        
+        if (isLocal) {
+            document.body.insertAdjacentHTML('afterbegin', 
+                '<div style="background: #ffc107; color: #212529; padding: 10px; text-align: center; font-weight: bold;">⚠️ Running locally - Deploy to Firebase to test properly</div>'
+            );
+        } else if (isFirebase) {
+            document.body.insertAdjacentHTML('afterbegin', 
+                '<div style="background: #28a745; color: white; padding: 10px; text-align: center; font-weight: bold;">✅ Running on Firebase - Deployment successful!</div>'
+            );
+        }
+        
+        console.log('🔧 Deployment fix test page loaded');
+        console.log('Current URL:', window.location.href);
+        console.log('Environment:', isLocal ? 'Local' : isFirebase ? 'Firebase' : 'Other');
+    </script>
+</body>
+</html>

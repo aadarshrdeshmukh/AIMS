@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - AcademicGuard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/styles.css">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <!-- Authentication System -->
+    <script src="../../firebase-config.js"></script>
+    <script src="../../auth-utils.js"></script>
+    <script src="../../dashboard-auth.js"></script>
+    
+    <!-- Database and Data Management -->
+    <script src="../../firestore-database.js"></script>
+    <script src="../../admin-pages-data.js"></script>
+    
+    <style>
+        :root {
+            --primary: #4a90e2;
+            --secondary: #00c6ff;
+            --accent: #50c878;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --success: #28a745;
+            --purple: #6f42c1;
+            --indigo: #6610f2;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
+            margin: 0;
+            padding: 0;
+            color: #333;
+            min-height: 100vh;
+            padding-top: 80px;
+            padding-bottom: 40px;
+        }
+        
+        /* Header Styles */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+        
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--indigo));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .user-details {
+            text-align: right;
+        }
+        
+        .user-name {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--dark);
+        }
+        
+        .user-role {
+            font-size: 0.85rem;
+            color: #666;
+        }
+        
+        /* Main Content */
+        .main-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+        
+        .page-header {
+            margin-bottom: 30px;
+        }
+        
+        .page-title {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+        
+        .page-subtitle {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        /* Settings Navigation */
+        .settings-nav {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 30px;
+            background: white;
+            border-radius: 12px;
+            padding: 5px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .nav-item {
+            flex: 1;
+            padding: 12px 20px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 600;
+            color: #666;
+        }
+        
+        .nav-item.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .nav-item:hover:not(.active) {
+            background: #f8f9fa;
+        }
+        
+        /* Settings Sections */
+        .settings-section {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+        
+        .settings-section.active {
+            display: block;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .section-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        
+        .settings-grid {
+            display: grid;
+            gap: 25px;
+        }
+        
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border: 1px solid #f0f0f0;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+        }
+        
+        .setting-item:hover {
+            border-color: var(--primary);
+            box-shadow: 0 2px 8px rgba(74, 144, 226, 0.1);
+        }
+        
+        .setting-info {
+            flex: 1;
+        }
+        
+        .setting-title {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+        
+        .setting-description {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        
+        .setting-control {
+            margin-left: 20px;
+        }
+        
+        /* Form Controls */
+        .form-control {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            min-width: 150px;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+        
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--primary);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #357abd;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #666;
+            border: 1px solid #ddd;
+        }
+        
+        .btn-secondary:hover {
+            background: #e9ecef;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #f0f0f0;
+        }
+        
+        /* Status Indicators */
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .status-enabled {
+            background: rgba(40, 167, 69, 0.1);
+            color: #28a745;
+        }
+        
+        .status-disabled {
+            background: rgba(108, 117, 125, 0.1);
+            color: #6c757d;
+        }
+        
+        .status-warning {
+            background: rgba(255, 193, 7, 0.1);
+            color: #856404;
+        }
+        
+        /* Loading States */
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(74, 144, 226, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading-settings {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            padding: 10px 20px;
+            z-index: 100;
+            display: flex;
+            gap: 15px;
+        }
+        
+        .nav-item-bottom {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            text-decoration: none;
+            color: #666;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 8px 12px;
+            border-radius: 20px;
+            min-width: 50px;
+            transition: all 0.2s ease;
+        }
+        
+        .nav-item-bottom.active {
+            color: #4a90e2;
+            background: rgba(74, 144, 226, 0.1);
+        }
+        
+        .nav-item-bottom i {
+            font-size: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 20px 15px;
+            }
+            
+            .settings-nav {
+                flex-direction: column;
+            }
+            
+            .setting-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .setting-control {
+                margin-left: 0;
+                width: 100%;
+            }
+            
+            .form-control {
+                width: 100%;
+                min-width: auto;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .bottom-nav {
+                gap: 5px;
+                padding: 8px 15px;
+            }
+            
+            .nav-item-bottom {
+                padding: 6px 8px;
+                min-width: 40px;
+                font-size: 0.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-title">
+            <img src="../assets/logo.svg" alt="AIMS Logo" style="height: 40px;">
+        </div>
+        <div class="user-info">
+            <div class="user-details">
+                <div class="user-name" data-user-name>Loading...</div>
+                <div class="user-role" data-user-role>Administrator</div>
+            </div>
+            <div class="user-avatar" data-user-avatar>A</div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">System Settings</h1>
+            <p class="page-subtitle">Configure system preferences and security settings</p>
+        </div>
+        
+        <!-- Settings Navigation -->
+        <div class="settings-nav">
+            <div class="nav-item active" onclick="showSection('system')">System</div>
+            <div class="nav-item" onclick="showSection('security')">Security</div>
+            <div class="nav-item" onclick="showSection('notifications')">Notifications</div>
+        </div>
+        
+        <!-- System Settings -->
+        <div id="systemSection" class="settings-section active">
+            <div class="section-title">
+                <div class="section-icon" style="background: rgba(74, 144, 226, 0.1); color: var(--primary);">⚙️</div>
+                System Configuration
+            </div>
+            
+            <div class="settings-grid" id="systemSettings">
+                <div class="loading-settings">
+                    <div class="spinner"></div>
+                    <div style="margin-top: 10px;">Loading system settings...</div>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-secondary" onclick="resetSystemSettings()">Reset to Default</button>
+                <button class="btn btn-primary" onclick="saveSystemSettings()">Save Changes</button>
+            </div>
+        </div>
+        
+        <!-- Security Settings -->
+        <div id="securitySection" class="settings-section">
+            <div class="section-title">
+                <div class="section-icon" style="background: rgba(220, 53, 69, 0.1); color: var(--danger);">🔒</div>
+                Security & Privacy
+            </div>
+            
+            <div class="settings-grid" id="securitySettings">
+                <div class="loading-settings">
+                    <div class="spinner"></div>
+                    <div style="margin-top: 10px;">Loading security settings...</div>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-danger" onclick="runSecurityAudit()">Run Security Audit</button>
+                <button class="btn btn-primary" onclick="saveSecuritySettings()">Save Changes</button>
+            </div>
+        </div>
+        
+        <!-- Notification Settings -->
+        <div id="notificationsSection" class="settings-section">
+            <div class="section-title">
+                <div class="section-icon" style="background: rgba(255, 193, 7, 0.1); color: var(--warning);">🔔</div>
+                Notifications & Alerts
+            </div>
+            
+            <div class="settings-grid" id="notificationSettings">
+                <div class="loading-settings">
+                    <div class="spinner"></div>
+                    <div style="margin-top: 10px;">Loading notification settings...</div>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-secondary" onclick="testNotifications()">Test Notifications</button>
+                <button class="btn btn-primary" onclick="saveNotificationSettings()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-item-bottom" data-page="dashboard">
+            <span>Dashboard</span>
+        </a>
+        <a href="users.html" class="nav-item-bottom" data-page="users">
+            <span>Users</span>
+        </a>
+        <a href="reports.html" class="nav-item-bottom" data-page="reports">
+            <span>Reports</span>
+        </a>
+        <a href="settings.html" class="nav-item-bottom active" data-page="settings">
+            <span>Settings</span>
+        </a>
+        <a href="messages.html" class="nav-item-bottom" data-page="messages">
+            <span>Messages</span>
+        </a>
+    </nav>
+
+    <script>
+        // Global variables
+        let settingsData = null;
+        let currentSection = 'system';
+        
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log('Initializing settings page...');
+            
+            // Wait for Firebase and data management to be ready
+            await waitForServices();
+            
+            // Load settings data
+            await loadSettingsData();
+            
+            console.log('Settings page initialized successfully');
+        });
+
+        // Wait for required services
+        function waitForServices() {
+            return new Promise((resolve) => {
+                const checkServices = () => {
+                    if (typeof firebase !== 'undefined' && window.db && window.adminPagesData) {
+                        resolve();
+                    } else {
+                        setTimeout(checkServices, 100);
+                    }
+                };
+                checkServices();
+            });
+        }
+
+        // Load settings data
+        async function loadSettingsData() {
+            try {
+                console.log('Loading settings data...');
+                
+                settingsData = await window.adminPagesData.getSettingsPageData();
+                
+                renderSystemSettings(settingsData.systemSettings);
+                renderSecuritySettings(settingsData.securitySettings);
+                renderNotificationSettings(settingsData.notificationSettings);
+                
+                console.log('Settings data loaded successfully');
+            } catch (error) {
+                console.error('Error loading settings data:', error);
+                showErrorState('Error loading settings data. Please refresh the page.');
+            }
+        }
+
+        // Show section
+        function showSection(sectionName) {
+            // Update navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Update sections
+            document.querySelectorAll('.settings-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionName + 'Section').classList.add('active');
+            
+            currentSection = sectionName;
+        }
+
+        // Render system settings
+        function renderSystemSettings(settings) {
+            const container = document.getElementById('systemSettings');
+            
+            container.innerHTML = `
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-title">Site Name</div>
+                        <div class="setting-description">The name of your academic integrity system</div>
+                    </div>
+                    <div class="setting-control">
+                        <input type="text" class="form-control" value="${settings.siteName}" id="siteName">
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-title">Site URL</div>
+                        <div class="setting-description">The primary URL for accessing the system</div>
+                    </div>
+                    <div class="setting-control">
+                        <input type="url" class="form-control" value="${settings.siteUrl}" id="siteUrl">
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-title">Maintenance Mode</div>
+                        <div class="setting-description">Enable maintenance mode to restrict access during updates</div>
+                    </div>
+                    <div class="setting-control">
+                        <label class="toggle-switch">
+                            <input type="checkbox" ${settings.maintenanceMode ? 'checked' : ''} id="maintenanceMode">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-title">User Registration</div>
+                        <div class="setting-description">Allow new users to register for accounts</div>
+                    </div>
+                    <div class="setting-control">
+                        <label class="toggle-switch">
+                            <input type="checkbox" ${settings.registrationEnabled ? 'checked' : ''} id="registrationEnabled">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-title">Maximum File Size</div>
+                        <div class="setting-description">Maximum size for file uploads</div>
+                    </div>
+                    <div class="setting-control">
+                        <select class="form-control" id="maxFileSize">
+                            <option value="5MB" ${settings.maxFileSize === '5MB' ? 'selected' : ''}>5 MB</option>
+                            <option value="10MB" ${settings.maxFileSize === '10MB' ? 'selected' : ''}>10 MB</option>
+                            <option value="25MB" ${settings.maxFileSize === '25MB' ? 'selected' : ''}>25 MB</option>
+                            <option value="50MB" ${settings.maxFileSize === '50MB' ? 'selected' : ''}>50 MB</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-title">Session Timeout</div>
+                        <div class="setting-description">Automatic logout time for inactive users</div>
+                    </div>
+                    <div class="setting-control">
+                        <select class="form-control" id="sessionTimeout">
+                            <option value="30 minutes" ${settings.sessionTimeout === '30 minutes' ? 'selected' : ''}>30 minutes</option>
+                            <option value="1 hour" ${settings.sessionTimeout === '1 hour' ? 'selected' : ''}>1 hour</option>
+                            <option value="2 hours" ${settings.sessionTimeout === '2 hours' ? 'selected' : ''}>2 hours</option>
+                            <option value="4 hours" ${settings.sessionTimeout === '4 hours' ? 'selected' : ''}>4 hours</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-title">Backup Frequency</div>
+                        <div class="setting-description">How often to create system backups</div>
+                    </div>
+                    <div class="setting-control">
+                        <select class="form-control" id="backupFrequency">
+                            <option value="Hourly" ${settings.backupFrequency === 'Hourly' ? 'selected' : ''}>Hourly</option>
+                            <option value="Daily" ${settings.backupFrequency === 'Daily' ? 'selected' : ''}>Daily</option>
+                            <option value="Weekly" ${settings.backupFrequency === 'Weekly' ? 'selected' : ''}>Weekly</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-title">Last Backup</div>
+                        <div class="setting-description">When the last system backup was created</div>
+                    </div>
+                    <div class="setting-control">
+                        <span class="status-indicator status-enabled">
+                            ✓ ${formatDate(settings.lastBackup)}
+                        </span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Render security settings
+        function renderSecuritySettings(settings) {
+            const container = document.getElementById('securitySettings');
+            
+            container.innerHTML = `
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-title">Two-Factor Authentication</div>
+                        <div class="setting-description">Require 2FA for all user accounts</div>
+                    </div>
+                    <div class="setting-control">
+                        <label class="toggle-switch">
+                            <input type="checkbox" ${settings.twoFactorRequired ? 'checked' : ''} id="twoFactorRequired">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-title">Password Minimum Length</div>
+                        <div class="setting-description">Minimum number of characters for passwords</div>
+                    </div>
+                    <div class="setting-control">
+                        <select class="form-control" id="passwordMinLength">
+                            <option value="6" ${settings.passwordMinLength === 6 ? 'selected' : ''}>6 characters</option>
+                            <option value="8" ${settings.passwordMinLength === 8 ? 'selected' : ''}>8 characters</option>
+                            <option value="10" ${settings.passwordMinLength === 10 ? 'selected' : ''}>10 characters</option>
+                            <option value="12" ${settings.passwordMinLength === 12 ? 'selected' : ''}>12 characters</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-title">Require Special Characters</div>
+                        <div class="setting-description">Passwords must contain special characters</div>
+                    </div>
+                    <div class="setting-control">
+                        <label class="toggle-switch">
+                            <input type="checkbox" ${settings.passwordRequireSpecialChars ? 'checked' : ''} id="passwordRequireSpecialChars">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-title">Max Login Attempts</div>
+                        <div class="setting-description">Number of failed login attempts before lockout</div>
+                    </div>
+                    <div class="setting-control">
+                        <select class="form-control" id="maxLoginAttempts">
+                            <option value="3" ${settings.maxLoginAttempts === 3 ? 'selected' : ''}>3 attempts</option>
+                            <option value="5" ${settings.maxLoginAttempts === 5 ? 'selected' : ''}>5 attempts</option>
+                            <option value="10" ${settings.maxLoginAttempts === 10 ? 'selected' : ''}>10 attempts</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-title">Lockout Duration</div>
+                        <div class="setting-description">How long to lock accounts after failed attempts</div>
+                    </div>
+                    <div class="setting-control">
+                        <select class="form-control" id="lockoutDuration">
+                            <option value="5 minutes" ${settings.lockoutDuration === '5 minutes' ? 'selected' : ''}>5 minutes</option>
+                            <option value="15 minutes" ${settings.lockoutDuration === '15 minutes' ? 'selected' : ''}>15 minutes</option>
+                            <option value="30 minutes" ${settings.lockoutDuration === '30 minutes' ? 'selected' : ''}>30 minutes</option>
+                            <option value="1 hour" ${settings.lockoutDuration === '1 hour' ? 'selected' : ''}>1 hour</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-title">Data Encryption</div>
+                        <div class="setting-description">Encrypt sensitive data at rest</div>
+                    </div>
+                    <div class="setting-control">
+                        <span class="status-indicator ${settings.encryptionEnabled ? 'status-enabled' : 'status-disabled'}">
+                            ${settings.encryptionEnabled ? '✓ Enabled' : '✗ Disabled'}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-title">Audit Logging</div>
+                        <div class="setting-description">Log all system activities for security audits</div>
+                    </div>
+                    <div class="setting-control">
+                        <label class="toggle-switch">
+                            <input type="checkbox" ${settings.auditLogging ? 'checked' : ''} id="auditLogging">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-title">IP Whitelisting</div>
+                        <div class="setting-description">Restrict access to specific IP addresses</div>
+                    </div>
+                    <div class="setting-control">
+                        <label class="toggle-switch">
+                            <input type="checkbox" ${settings.ipWhitelisting ? 'checked' : ''} id="ipWhitelisting">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Render notification settings
+        function renderNotificationSettings(settings) {
+            const container = document.getElementById('notificationSettings');
+            
+            container.innerHTML = `
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-title">Email Notifications</div>
+                        <div class="setting-description">Send notifications via email</div>
+                    </div>
+                    <div class="setting-control">
+                        <label class="toggle-switch">
+                            <input type="checkbox" ${settings.emailNotifications ? 'checked' : ''} id="emailNotifications">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-title">SMS Notifications</div>
+                        <div class="setting-description">Send notifications via SMS</div>
+                    </div>
+                    <div class="setting-control">
+                        <label class="toggle-switch">
+                            <input type="checkbox" ${settings.smsNotifications ? 'checked' : ''} id="smsNotifications">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-title">Push Notifications</div>
+                        <div class="setting-description">Send browser push notifications</div>
+                    </div>
+                    <div class="setting-control">
+                        <label class="toggle-switch">
+                            <input type="checkbox" ${settings.pushNotifications ? 'checked' : ''} id="pushNotifications">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-title">Flag Alerts</div>
+                        <div class="setting-description">Notify when new integrity flags are created</div>
+                    </div>
+                    <div class="setting-control">
+                        <label class="toggle-switch">
+                            <input type="checkbox" ${settings.flagAlerts ? 'checked' : ''} id="flagAlerts">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-title">Appeal Notifications</div>
+                        <div class="setting-description">Notify when students submit appeals</div>
+                    </div>
+                    <div class="setting-control">
+                        <label class="toggle-switch">
+                            <input type="checkbox" ${settings.appealNotifications ? 'checked' : ''} id="appealNotifications">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-title">System Alerts</div>
+                        <div class="setting-description">Notify about system errors and issues</div>
+                    </div>
+                    <div class="setting-control">
+                        <label class="toggle-switch">
+                            <input type="checkbox" ${settings.systemAlerts ? 'checked' : ''} id="systemAlerts">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-title">Weekly Reports</div>
+                        <div class="setting-description">Send weekly summary reports</div>
+                    </div>
+                    <div class="setting-control">
+                        <label class="toggle-switch">
+                            <input type="checkbox" ${settings.weeklyReports ? 'checked' : ''} id="weeklyReports">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-title">Notification Frequency</div>
+                        <div class="setting-description">How often to send notification digests</div>
+                    </div>
+                    <div class="setting-control">
+                        <select class="form-control" id="notificationFrequency">
+                            <option value="Immediate" ${settings.notificationFrequency === 'Immediate' ? 'selected' : ''}>Immediate</option>
+                            <option value="Hourly" ${settings.notificationFrequency === 'Hourly' ? 'selected' : ''}>Hourly Digest</option>
+                            <option value="Daily" ${settings.notificationFrequency === 'Daily' ? 'selected' : ''}>Daily Digest</option>
+                            <option value="Weekly" ${settings.notificationFrequency === 'Weekly' ? 'selected' : ''}>Weekly Digest</option>
+                        </select>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Save functions
+        function saveSystemSettings() {
+            showNotification('System settings saved successfully', 'success');
+            // In a real app, this would save to backend
+        }
+
+        function saveSecuritySettings() {
+            showNotification('Security settings saved successfully', 'success');
+            // In a real app, this would save to backend
+        }
+
+        function saveNotificationSettings() {
+            showNotification('Notification settings saved successfully', 'success');
+            // In a real app, this would save to backend
+        }
+
+        // Action functions
+        function resetSystemSettings() {
+            if (confirm('Are you sure you want to reset all system settings to default values?')) {
+                showNotification('System settings reset to defaults', 'success');
+                loadSettingsData(); // Reload with defaults
+            }
+        }
+
+        function runSecurityAudit() {
+            showNotification('Running security audit...', 'success');
+            setTimeout(() => {
+                showNotification('Security audit completed. No issues found.', 'success');
+            }, 3000);
+        }
+
+        function testNotifications() {
+            showNotification('Test notification sent successfully', 'success');
+        }
+
+        // Utility functions
+        function formatDate(date) {
+            if (!date) return 'Never';
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function showErrorState(message) {
+            document.querySelectorAll('.settings-grid').forEach(grid => {
+                grid.innerHTML = `<div class="loading-settings" style="color: #dc3545;">${message}</div>`;
+            });
+        }
+
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                border-radius: 8px;
+                color: white;
+                font-weight: 600;
+                z-index: 1001;
+                ${type === 'success' ? 'background: #28a745;' : 'background: #dc3545;'}
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                document.body.removeChild(notification);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

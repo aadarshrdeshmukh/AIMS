@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resources - AcademicGuard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/styles.css">
+    <style>
+        :root {
+            --primary: #4a90e2;
+            --secondary: #00c6ff;
+            --accent: #50c878;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --success: #28a745;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f2f5;
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+        
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background: white;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            padding: 20px 0;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+        
+        .logo-container {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 20px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+        }
+        
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        
+        .nav-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .nav-item {
+            padding: 0;
+        }
+        
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            text-decoration: none;
+            color: #666;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            gap: 12px;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background: rgba(74, 144, 226, 0.1);
+            color: var(--primary);
+            border-left: 4px solid var(--primary);
+        }
+        
+        .nav-link i {
+            font-size: 1.2rem;
+        }
+        
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Header Styles */
+        .header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .user-details {
+            text-align: right;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .user-role {
+            font-size: 0.8rem;
+            color: #888;
+        }
+        
+        /* Content Area */
+        .content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        /* Page Header */
+        .page-header {
+            margin-bottom: 30px;
+        }
+        
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+        }
+        
+        /* Resources Grid */
+        .resources-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        
+        .resource-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+        
+        .resource-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .resource-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .resource-icon {
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+        
+        .resource-title {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .resource-desc {
+            color: #888;
+            font-size: 0.9rem;
+        }
+        
+        .resource-content {
+            padding: 20px;
+        }
+        
+        .resource-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .resource-link-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #f5f5f5;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .resource-link-item:last-child {
+            border-bottom: none;
+        }
+        
+        .link-icon {
+            color: var(--primary);
+        }
+        
+        .resource-link {
+            color: #333;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+        
+        .resource-link:hover {
+            color: var(--primary);
+            text-decoration: underline;
+        }
+        
+        .link-meta {
+            color: #888;
+            font-size: 0.8rem;
+        }
+        
+        .resource-actions {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            text-align: center;
+        }
+        
+        .btn-primary:hover {
+            background: #3a80d2;
+            transform: translateY(-2px);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            text-align: center;
+        }
+        
+        .btn-outline:hover {
+            background: rgba(74, 144, 226, 0.1);
+        }
+        
+        /* Search Bar */
+        .search-bar {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .search-button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .search-button:hover {
+            background: #3a80d2;
+        }
+        
+        /* Categories */
+        .categories {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .category-btn {
+            background: #f8f9fa;
+            color: #333;
+            border: 1px solid #eee;
+            border-radius: 20px;
+            padding: 8px 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .category-btn:hover, .category-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <div class="header-title">Learning Resources</div>
+                <div class="user-info">
+                    <div class="user-details">
+                        <div class="user-name">Alex Thompson</div>
+                        <div class="user-role">Computer Science Major</div>
+                    </div>
+                    <div class="user-avatar">AT</div>
+                </div>
+            </div>
+            
+            <!-- Content -->
+            <div class="content">
+                <!-- Page Header -->
+                <div class="page-header">
+                    <h1 class="page-title">Academic Integrity Resources</h1>
+                </div>
+                
+                <!-- Search Bar -->
+                <div class="search-bar">
+                    <input type="text" class="search-input" placeholder="Search resources...">
+                    <button class="search-button">Search</button>
+                </div>
+                
+                <!-- Categories -->
+                <div class="categories">
+                    <button class="category-btn active">All Resources</button>
+                    <button class="category-btn">Guidelines</button>
+                    <button class="category-btn">Tutorials</button>
+                    <button class="category-btn">Templates</button>
+                    <button class="category-btn">FAQ</button>
+                </div>
+                
+                <!-- Resources Grid -->
+                <div class="resources-grid">
+                    <!-- Resource Card 1 -->
+                    <div class="resource-card">
+                        <div class="resource-header">
+                            <div class="resource-icon">📘</div>
+                            <h2 class="resource-title">Academic Integrity Guidelines</h2>
+                            <p class="resource-desc">Comprehensive guide to maintaining academic honesty</p>
+                        </div>
+                        <div class="resource-content">
+                            <ul class="resource-links">
+                                <li class="resource-link-item">
+                                    <span class="link-icon">📄</span>
+                                    <a href="#" class="resource-link">Introduction to Academic Integrity</a>
+                                    <span class="link-meta">PDF, 2.4 MB</span>
+                                </li>
+                                <li class="resource-link-item">
+                                    <span class="link-icon">📄</span>
+                                    <a href="#" class="resource-link">Citation and Referencing Guide</a>
+                                    <span class="link-meta">PDF, 1.8 MB</span>
+                                </li>
+                                <li class="resource-link-item">
+                                    <span class="link-icon">📄</span>
+                                    <a href="#" class="resource-link">Plagiarism Prevention Tips</a>
+                                    <span class="link-meta">PDF, 1.2 MB</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="resource-actions">
+                            <button class="btn-primary">View All</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Resource Card 2 -->
+                    <div class="resource-card">
+                        <div class="resource-header">
+                            <div class="resource-icon">✍️</div>
+                            <h2 class="resource-title">Writing Center</h2>
+                            <p class="resource-desc">Tools and support for academic writing</p>
+                        </div>
+                        <div class="resource-content">
+                            <ul class="resource-links">
+                                <li class="resource-link-item">
+                                    <span class="link-icon">📹</span>
+                                    <a href="#" class="resource-link">Effective Paraphrasing Techniques</a>
+                                    <span class="link-meta">Video, 12 min</span>
+                                </li>
+                                <li class="resource-link-item">
+                                    <span class="link-icon">📄</span>
+                                    <a href="#" class="resource-link">APA Citation Quick Guide</a>
+                                    <span class="link-meta">PDF, 850 KB</span>
+                                </li>
+                                <li class="resource-link-item">
+                                    <span class="link-icon">📄</span>
+                                    <a href="#" class="resource-link">MLA Works Cited Template</a>
+                                    <span class="link-meta">DOCX, 50 KB</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="resource-actions">
+                            <button class="btn-primary">Visit Writing Center</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Resource Card 3 -->
+                    <div class="resource-card">
+                        <div class="resource-header">
+                            <div class="resource-icon">❓</div>
+                            <h2 class="resource-title">FAQ & Support</h2>
+                            <p class="resource-desc">Answers to common questions and support resources</p>
+                        </div>
+                        <div class="resource-content">
+                            <ul class="resource-links">
+                                <li class="resource-link-item">
+                                    <span class="link-icon">❓</span>
+                                    <a href="#" class="resource-link">What happens when I'm flagged?</a>
+                                    <span class="link-meta">Article</span>
+                                </li>
+                                <li class="resource-link-item">
+                                    <span class="link-icon">❓</span>
+                                    <a href="#" class="resource-link">How to file an appeal</a>
+                                    <span class="link-meta">Guide</span>
+                                </li>
+                                <li class="resource-link-item">
+                                    <span class="link-icon">❓</span>
+                                    <a href="#" class="resource-link">Understanding similarity scores</a>
+                                    <span class="link-meta">Article</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="resource-actions">
+                            <button class="btn-outline">Contact Support</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Resource Card 4 -->
+                    <div class="resource-card">
+                        <div class="resource-header">
+                            <div class="resource-icon">🎓</div>
+                            <h2 class="resource-title">Workshops & Training</h2>
+                            <p class="resource-desc">Upcoming sessions on academic integrity</p>
+                        </div>
+                        <div class="resource-content">
+                            <ul class="resource-links">
+                                <li class="resource-link-item">
+                                    <span class="link-icon">📅</span>
+                                    <a href="#" class="resource-link">Avoiding Plagiarism Workshop</a>
+                                    <span class="link-meta">Oct 15, 2025</span>
+                                </li>
+                                <li class="resource-link-item">
+                                    <span class="link-icon">📅</span>
+                                    <a href="#" class="resource-link">Citation Management Tools</a>
+                                    <span class="link-meta">Oct 22, 2025</span>
+                                </li>
+                                <li class="resource-link-item">
+                                    <span class="link-icon">📅</span>
+                                    <a href="#" class="resource-link">Research Ethics Seminar</a>
+                                    <span class="link-meta">Nov 5, 2025</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="resource-actions">
+                            <button class="btn-primary">Register</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Resource Card 5 -->
+                    <div class="resource-card">
+                        <div class="resource-header">
+                            <div class="resource-icon">📚</div>
+                            <h2 class="resource-title">External Resources</h2>
+                            <p class="resource-desc">Recommended external tools and references</p>
+                        </div>
+                        <div class="resource-content">
+                            <ul class="resource-links">
+                                <li class="resource-link-item">
+                                    <span class="link-icon">🔗</span>
+                                    <a href="#" class="resource-link">Purdue OWL Writing Resources</a>
+                                    <span class="link-meta">Website</span>
+                                </li>
+                                <li class="resource-link-item">
+                                    <span class="link-icon">🔗</span>
+                                    <a href="#" class="resource-link">Council of Writing Program Administrators</a>
+                                    <span class="link-meta">Website</span>
+                                </li>
+                                <li class="resource-link-item">
+                                    <span class="link-icon">🔗</span>
+                                    <a href="#" class="resource-link">International Center for Academic Integrity</a>
+                                    <span class="link-meta">Website</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="resource-actions">
+                            <button class="btn-outline">Explore</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Resource Card 6 -->
+                    <div class="resource-card">
+                        <div class="resource-header">
+                            <div class="resource-icon">🔒</div>
+                            <h2 class="resource-title">Privacy & Security</h2>
+                            <p class="resource-desc">Information about data protection and privacy</p>
+                        </div>
+                        <div class="resource-content">
+                            <ul class="resource-links">
+                                <li class="resource-link-item">
+                                    <span class="link-icon">📄</span>
+                                    <a href="#" class="resource-link">Privacy Policy</a>
+                                    <span class="link-meta">PDF, 350 KB</span>
+                                </li>
+                                <li class="resource-link-item">
+                                    <span class="link-icon">📄</span>
+                                    <a href="#" class="resource-link">Data Security Measures</a>
+                                    <span class="link-meta">Article</span>
+                                </li>
+                                <li class="resource-link-item">
+                                    <span class="link-icon">❓</span>
+                                    <a href="#" class="resource-link">FAQ: How is my data used?</a>
+                                    <span class="link-meta">Article</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="resource-actions">
+                            <button class="btn-outline">Learn More</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
